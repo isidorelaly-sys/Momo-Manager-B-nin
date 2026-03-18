@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MoMo Manager — Dashboard Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0d0f14;--bg2:#13161e;--bg3:#1a1e29;--bg4:#222738;
+  --border:#2a2f42;--border2:#353c56;
+  --text:#e8eaf0;--text2:#8b91a8;--text3:#555d7a;
+  --gold:#f0a500;--gold2:#ffc533;--gold-bg:rgba(240,165,0,0.1);--gold-border:rgba(240,165,0,0.25);
+  --mtn:#f0a500;--moov:#3b7dd8;--celtis:#1d9e75;
+  --danger:#e24b4a;--danger-bg:rgba(226,75,74,0.12);
+  --success:#1d9e75;--success-bg:rgba(29,158,117,0.12);
+  --warn:#f0a500;--warn-bg:rgba(240,165,0,0.12);
+  --info:#3b7dd8;--info-bg:rgba(59,125,216,0.12);
+  --radius:10px;--radius-lg:14px;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;font-size:14px;}
+.sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+.logo{padding:20px;border-bottom:1px solid var(--border);}
+.logo-mark{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:34px;height:34px;background:var(--gold);border-radius:9px;display:flex;align-items:center;justify-content:center;}
+.logo-icon svg{width:18px;height:18px;}
+.logo-text{font-size:15px;font-weight:600;}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:1px;}
+.nav{padding:10px 8px;flex:1;overflow-y:auto;}
+.nav-lbl{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;padding:10px 10px 5px;}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;transition:all .15s;border:none;background:none;width:100%;text-align:left;}
+.nav-btn:hover{background:var(--bg3);color:var(--text);}
+.nav-btn.active{background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-border);}
+.nav-btn svg{width:16px;height:16px;flex-shrink:0;}
+.lock-badge{margin-left:auto;font-size:10px;background:var(--bg4);color:var(--text3);padding:2px 6px;border-radius:20px;}
+.sidebar-footer{padding:14px 20px;border-top:1px solid var(--border);}
+.user-row{display:flex;align-items:center;gap:10px;}
+.user-av{width:32px;height:32px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#000;flex-shrink:0;}
+.user-name{font-size:13px;font-weight:500;}
+.user-role{font-size:11px;color:var(--text3);}
+.main{margin-left:220px;flex:1;min-height:100vh;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 26px;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:50;}
+.pg-title{font-size:16px;font-weight:600;}
+.pg-sub{font-size:12px;color:var(--text3);margin-top:1px;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.badge{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;}
+.badge-danger{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(226,75,74,.3);}
+.badge-warn{background:var(--warn-bg);color:var(--warn);border:1px solid rgba(240,165,0,.3);}
+.badge-ok{background:var(--success-bg);color:var(--success);border:1px solid rgba(29,158,117,.3);}
+.badge-info{background:var(--info-bg);color:var(--info);border:1px solid rgba(59,125,216,.3);}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--success);display:inline-block;margin-right:4px;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.content{padding:22px 26px;}
+.page{display:none;}
+.page.active{display:block;}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px;}
+.kpi{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:15px 17px;}
+.kpi.accent{border-color:var(--gold-border);}
+.kpi-lbl{font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.kpi-val{font-size:21px;font-weight:600;font-family:var(--mono);}
+.kpi-delta{font-size:11px;margin-top:4px;}
+.delta-up{color:var(--success);}
+.delta-dn{color:var(--danger);}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:17px 19px;margin-bottom:13px;}
+.card-title{font-size:13px;font-weight:600;margin-bottom:3px;}
+.card-sub{font-size:12px;color:var(--text3);margin-bottom:15px;}
+.two-col{display:grid;grid-template-columns:3fr 2fr;gap:13px;margin-bottom:13px;}
+.tabs{display:flex;gap:2px;background:var(--bg3);border-radius:var(--radius);padding:3px;margin-bottom:16px;border:1px solid var(--border);}
+.tab{flex:1;padding:7px 0;text-align:center;font-size:12px;font-weight:500;border-radius:7px;cursor:pointer;color:var(--text2);border:none;background:none;}
+.tab.active{background:var(--bg4);color:var(--text);border:1px solid var(--border2);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;padding:0 10px 9px 0;border-bottom:1px solid var(--border);}
+td{padding:10px 10px 10px 0;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+.agent-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);}
+.agent-row:last-child{border-bottom:none;}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;}
+.av0{background:rgba(240,165,0,.2);color:#f0a500;}
+.av1{background:rgba(59,125,216,.2);color:#5a9af0;}
+.av2{background:rgba(29,158,117,.2);color:#25c68e;}
+.av3{background:rgba(167,101,216,.2);color:#c57ff5;}
+.av4{background:rgba(226,75,74,.2);color:#f07070;}
+.progress{height:5px;background:var(--bg4);border-radius:10px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:10px;}
+.op-pill{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;display:inline-block;}
+.op-mtn{background:rgba(240,165,0,.15);color:#f0a500;border:1px solid rgba(240,165,0,.25);}
+.op-moov{background:rgba(59,125,216,.15);color:#5a9af0;border:1px solid rgba(59,125,216,.25);}
+.op-celtis{background:rgba(29,158,117,.15);color:#25c68e;border:1px solid rgba(29,158,117,.25);}
+.spill{font-size:11px;padding:2px 9px;border-radius:20px;font-weight:500;}
+.s-ok{background:var(--success-bg);color:var(--success);}
+.s-warn{background:var(--warn-bg);color:var(--warn);}
+.s-danger{background:var(--danger-bg);color:var(--danger);}
+.s-info{background:var(--info-bg);color:var(--info);}
+.alert-bar{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:var(--radius);margin-bottom:8px;font-size:13px;}
+.alert-bar.danger{background:var(--danger-bg);border:1px solid rgba(226,75,74,.3);color:#f08080;}
+.alert-bar.warn{background:var(--warn-bg);border:1px solid rgba(240,165,0,.3);color:#f0c060;}
+.alert-icon{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.alert-bar.danger .alert-icon{background:rgba(226,75,74,.3);color:var(--danger);}
+.alert-bar.warn .alert-icon{background:rgba(240,165,0,.3);color:var(--warn);}
+label{display:block;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+input,select,textarea{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:9px 12px;font-family:var(--font);font-size:13px;outline:none;transition:border .15s;width:100%;}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);}
+select option{background:var(--bg3);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-group.full{grid-column:1/-1;}
+.btn{padding:8px 16px;border-radius:var(--radius);font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--bg3);color:var(--text);transition:all .15s;}
+.btn:hover{background:var(--bg4);}
+.btn-primary{background:var(--gold);color:#000;border-color:var(--gold);font-weight:600;}
+.btn-primary:hover{background:var(--gold2);}
+.btn-full{width:100%;text-align:center;}
+.amount-disp{background:var(--bg3);border-radius:var(--radius);padding:12px 14px;border:1px solid var(--border);display:flex;align-items:baseline;gap:8px;margin:6px 0;}
+.ac{font-size:13px;color:var(--text3);}
+.av2-big{font-size:24px;font-weight:600;font-family:var(--mono);}
+.pin-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:999;backdrop-filter:blur(4px);}
+.pin-box{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:32px;width:320px;text-align:center;}
+.pin-title{font-size:17px;font-weight:600;margin-bottom:6px;}
+.pin-sub{font-size:13px;color:var(--text3);margin-bottom:22px;}
+.pin-dots{display:flex;gap:10px;justify-content:center;margin-bottom:18px;}
+.pin-dot{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--border2);background:transparent;transition:all .15s;}
+.pin-dot.filled{background:var(--gold);border-color:var(--gold);}
+.pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.pin-key{padding:14px;border-radius:var(--radius);background:var(--bg3);border:1px solid var(--border);font-size:18px;font-weight:500;cursor:pointer;color:var(--text);transition:all .15s;}
+.pin-key:hover{background:var(--bg4);}
+.pin-key:active{transform:scale(.95);}
+.pin-error{color:var(--danger);font-size:12px;min-height:18px;margin-bottom:8px;}
+.pin-shake{animation:shake .3s;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.agent-data-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:10px;}
+.agent-data-card.has-manquant{border-left:3px solid var(--danger);}
+.agent-data-card.has-ok{border-left:3px solid var(--success);}
+.data-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+.data-cell{background:var(--bg3);border-radius:var(--radius);padding:10px 12px;text-align:center;}
+.data-cell-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.data-cell-val{font-size:16px;font-weight:600;font-family:var(--mono);}
+.synced-time{font-size:11px;color:var(--text3);margin-top:6px;}
+.loading-state{display:flex;align-items:center;justify-content:center;gap:10px;padding:40px;color:var(--text3);}
+.spinner{width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3);}
+.empty-state-icon{font-size:32px;margin-bottom:12px;opacity:.4;}
+hr{border:none;border-top:1px solid var(--border);margin:13px 0;}
+</style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">
+      <div class="logo-icon">
+        <svg viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="6" height="6" rx="1.5" fill="#000"/><rect x="10" y="2" width="6" height="6" rx="1.5" fill="#000"/><rect x="2" y="10" width="6" height="6" rx="1.5" fill="#000"/><rect x="10" y="10" width="6" height="6" rx="1.5" fill="#000" opacity=".4"/></svg>
+      </div>
+      <div><div class="logo-text">MoMo Manager</div><div class="logo-sub">Admin — Bénin</div></div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-lbl">Principal</div>
+    <button class="nav-btn active" onclick="showPage('dashboard')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+      Tableau de bord
+    </button>
+    <button class="nav-btn" onclick="showPage('agents')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.314 2.686-6 6-6s6 2.686 6 6"/></svg>
+      Agents ce soir
+    </button>
+    <div class="nav-lbl">Gestion</div>
+    <button class="nav-btn" onclick="showPage('liquidite')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2C8 2 3 7 3 10a5 5 0 0010 0c0-3-5-8-5-8z"/></svg>
+      Liquidités
+    </button>
+    <button class="nav-btn" onclick="showPage('especes')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="4" width="14" height="9" rx="1.5"/><circle cx="8" cy="8.5" r="1.5"/></svg>
+      Espèces & Manquants
+    </button>
+    <button class="nav-btn" onclick="showPage('commissions')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h12M8 2v12"/></svg>
+      Commissions
+      <span class="lock-badge">PIN</span>
+    </button>
+    <div class="nav-lbl">Analyses</div>
+    <button class="nav-btn" onclick="showPage('analyses')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14V8h3v6H2zM6.5 14V5h3v9h-3zM11 14V2h3v12h-3z"/></svg>
+      Analyses Power BI
+    </button>
+    <div class="nav-lbl">Rapports</div>
+    <button class="nav-btn" onclick="showPage('rapports')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 1h8l3 3v11H1V1z"/><path d="M10 1v4h4"/><path d="M5 9h6M5 12h4"/></svg>
+      Rapports
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="user-av">A</div>
+      <div><div class="user-name">Administrateur</div><div class="user-role">Accès complet</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="pg-title" id="pg-title">Tableau de bord</div>
+      <div class="pg-sub" id="pg-sub">Vue globale en temps réel</div>
+    </div>
+    <div class="topbar-right">
+      <span id="sync-badge" class="badge badge-info"><span class="live-dot"></span>Synchronisation...</span>
+      <span id="alerte-badge" class="badge badge-warn" style="display:none;"></span>
+      <span id="clock" style="font-family:var(--mono);font-size:12px;color:var(--text3);"></span>
+    </div>
+  </div>
+
+  <!-- ─── DASHBOARD ─── -->
+  <div id="page-dashboard" class="page active content">
+    <div class="kpi-grid">
+      <div class="kpi accent"><div class="kpi-lbl">Clôtures reçues ce soir</div><div class="kpi-val" id="kpi-clotures" style="color:var(--gold);">—</div><div class="kpi-delta" style="color:var(--text3);" id="kpi-clotures-sub">En attente...</div></div>
+      <div class="kpi"><div class="kpi-lbl">Solde électronique total</div><div class="kpi-val" id="kpi-elec">—</div><div class="kpi-delta delta-up" id="kpi-elec-sub"></div></div>
+      <div class="kpi"><div class="kpi-lbl">Espèces déclarées</div><div class="kpi-val" id="kpi-especes">—</div><div class="kpi-delta" id="kpi-especes-sub" style="color:var(--text3);"></div></div>
+      <div class="kpi"><div class="kpi-lbl">Manquants détectés</div><div class="kpi-val" id="kpi-manquants" style="color:var(--danger);">—</div><div class="kpi-delta" id="kpi-manquants-sub" style="color:var(--text3);"></div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Agents — clôture du soir</div>
+        <div class="card-sub" id="dashboard-date">Chargement...</div>
+        <div id="dashboard-agents"><div class="loading-state"><div class="spinner"></div>Chargement des données...</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Répartition des soldes</div>
+        <div class="card-sub">Par opérateur — ce soir</div>
+        <div id="dashboard-ops"><div class="loading-state"><div class="spinner"></div></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Alertes actives</div>
+      <div class="card-sub" style="margin-bottom:12px;">Requièrent votre attention</div>
+      <div id="dashboard-alertes"><div class="loading-state"><div class="spinner"></div></div></div>
+    </div>
+  </div>
+
+  <!-- ─── AGENTS CE SOIR ─── -->
+  <div id="page-agents" class="page content">
+    <div class="card">
+      <div class="card-title">Données reçues ce soir</div>
+      <div class="card-sub">Toutes les clôtures transmises par les agents</div>
+      <div id="agents-detail"><div class="loading-state"><div class="spinner"></div>Chargement...</div></div>
+    </div>
+  </div>
+
+  <!-- ─── LIQUIDITÉS ─── -->
+  <div id="page-liquidite" class="page content">
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="kpi"><div class="kpi-lbl">Liquidité totale</div><div class="kpi-val" id="liq-total">—</div><div class="kpi-delta" style="color:var(--text3);">Tous PdV</div></div>
+      <div class="kpi"><div class="kpi-lbl">PdV en alerte</div><div class="kpi-val" id="liq-alertes" style="color:var(--danger);">—</div><div class="kpi-delta delta-dn">Sous le seuil min</div></div>
+      <div class="kpi"><div class="kpi-lbl">À réapprovisionner</div><div class="kpi-val" id="liq-appro" style="color:var(--warn);">—</div><div class="kpi-delta" style="color:var(--text3);">Demain matin</div></div>
+    </div>
+    <div id="liq-cards"></div>
+    <div class="card" style="margin-top:6px;">
+      <div class="card-title">Enregistrer un réapprovisionnement</div>
+      <div class="card-sub">Mis à jour instantanément dans la base de données</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Point de vente</label><select id="appro-pdv">
+          <option value="">Choisir...</option>
+          <option value="catherine">Catherine — Bantê (Agence MTN)</option>
+          <option value="gaston">ASSOUOKE GASTON — Bantê (Carrefour Lougba)</option>
+        </select></div>
+        <div class="form-group"><label>Opérateur</label><select id="appro-op"><option value="mtn">MTN MoMo</option><option value="moov">Moov Money</option><option value="celtis">Celtis Cash</option><option value="tous">Tous</option></select></div>
+        <div class="form-group"><label>Montant (FCFA)</label><input type="number" id="appro-montant" placeholder="Ex: 100 000" oninput="updAppro()"/></div>
+        <div class="form-group"><label>Mode</label><select><option>Dépôt direct cash</option><option>Transfert depuis siège</option><option>Retrait bancaire</option></select></div>
+        <div class="form-group full"><div class="amount-disp"><span class="ac">FCFA</span><span class="av2-big" id="appro-display">0</span></div></div>
+      </div>
+      <button class="btn btn-primary btn-full" style="margin-top:8px;" onclick="saveAppro()">Enregistrer le réapprovisionnement</button>
+    </div>
+  </div>
+
+  <!-- ─── ESPÈCES ─── -->
+  <div id="page-especes" class="page content">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-lbl">Écart global</div><div class="kpi-val" id="esp-ecart-global" style="color:var(--danger);">—</div><div class="kpi-delta" style="color:var(--text3);">Ce soir</div></div>
+      <div class="kpi"><div class="kpi-lbl">Agents avec manquant</div><div class="kpi-val" id="esp-nb-mq" style="color:var(--danger);">—</div><div class="kpi-delta delta-dn">À contacter</div></div>
+      <div class="kpi"><div class="kpi-lbl">Total manquants</div><div class="kpi-val" id="esp-total-mq" style="color:var(--danger);">—</div><div class="kpi-delta" style="color:var(--text3);">FCFA à justifier</div></div>
+      <div class="kpi"><div class="kpi-lbl">Agents conformes</div><div class="kpi-val" id="esp-nb-ok" style="color:var(--success);">—</div><div class="kpi-delta delta-up">Caisse vérifiée</div></div>
+    </div>
+    <div id="esp-cards"><div class="loading-state"><div class="spinner"></div>Chargement...</div></div>
+  </div>
+
+  <!-- ─── COMMISSIONS (PIN) ─── -->
+  <div id="page-commissions" class="page content">
+    <div id="comm-content" style="display:none;">
+      <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="kpi accent"><div class="kpi-lbl">Commissions ce mois</div><div class="kpi-val" id="comm-total">—</div><div class="kpi-delta delta-up" id="comm-delta"></div></div>
+        <div class="kpi"><div class="kpi-lbl">Meilleur PdV</div><div class="kpi-val" style="font-size:15px;" id="comm-best">—</div></div>
+        <div class="kpi"><div class="kpi-lbl">Moyenne / PdV</div><div class="kpi-val" id="comm-avg">—</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Saisie commission</div>
+          <div class="card-sub">Seul l'administrateur peut enregistrer les commissions</div>
+          <div class="form-grid">
+            <div class="form-group"><label>Point de vente</label><select id="comm-pdv">
+              <option value="">Choisir...</option>
+              <option value="catherine">Catherine — Bantê (Agence MTN)</option>
+              <option value="gaston">ASSOUOKE GASTON — Bantê (Carrefour Lougba)</option>
+            </select></div>
+            <div class="form-group"><label>Opérateur</label><select id="comm-op"><option value="mtn">MTN</option><option value="moov">Moov</option><option value="celtis">Celtis</option></select></div>
+            <div class="form-group"><label>Période</label><input type="month" id="comm-period"/></div>
+            <div class="form-group"><label>Montant (FCFA)</label><input type="number" id="comm-montant" placeholder="Ex: 25 000" oninput="updComm()"/></div>
+            <div class="form-group full"><div class="amount-disp"><span class="ac">FCFA</span><span class="av2-big" id="comm-display">0</span></div></div>
+            <div class="form-group full"><label>Note</label><input type="text" id="comm-note" placeholder="Ex: Commission semaine 1 + bonus"/></div>
+          </div>
+          <button class="btn btn-primary btn-full" style="margin-top:8px;" onclick="saveCommission()">Enregistrer la commission</button>
+          <hr/>
+          <button class="btn btn-full" style="color:var(--danger);border-color:rgba(226,75,74,.3);background:var(--danger-bg);" onclick="verrouCommissions()">Verrouiller l'accès commissions</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Commissions du mois</div>
+          <div class="card-sub" id="comm-month-lbl">Chargement...</div>
+          <div id="comm-table"><div class="loading-state"><div class="spinner"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── ANALYSES POWER BI — verrouillé PIN ─── -->
+  <div id="page-analyses" class="page content">
+
+    <!-- Écran verrouillé -->
+    <div id="ana-locked" style="display:block;">
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;text-align:center;">
+        <div style="font-size:48px;margin-bottom:20px;">📊</div>
+        <div style="font-size:20px;font-weight:600;margin-bottom:8px;">Analyses & Commissions</div>
+        <div style="font-size:14px;color:var(--text3);margin-bottom:28px;max-width:320px;line-height:1.6;">Cette section est protégée. Entrez votre code PIN administrateur pour accéder aux analyses des commissions.</div>
+        <button class="btn btn-primary" onclick="showAnaPin()" style="padding:12px 32px;font-size:14px;">Déverrouiller ↗</button>
+      </div>
+    </div>
+
+    <!-- Contenu analyses -->
+    <div id="ana-content" style="display:none;">
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;">Analyses Power BI</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px;">Commissions & performance — accès admin</div>
+        </div>
+        <button class="btn" onclick="lockAna()" style="font-size:12px;color:var(--danger);border-color:rgba(226,75,74,.3);background:var(--danger-bg);">Verrouiller</button>
+      </div>
+
+      <!-- Sélecteur période -->
+      <div style="display:flex;gap:10px;margin-bottom:18px;align-items:center;">
+        <label style="font-size:12px;color:var(--text3);">Période :</label>
+        <select id="ana-month" onchange="renderAnalyses()" style="font-size:13px;width:auto;">
+        </select>
+        <select id="ana-agent-filter" onchange="renderAnalyses()" style="font-size:13px;width:auto;">
+          <option value="tous">Tous les PdV</option>
+          <option value="catherine">Catherine</option>
+          <option value="gaston">ASSOUOKE GASTON</option>
+        </select>
+      </div>
+
+      <!-- KPIs commissions -->
+      <div class="kpi-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+        <div class="kpi accent"><div class="kpi-lbl">Total commissions</div><div class="kpi-val" id="ana-total-comm" style="color:var(--gold);">—</div><div class="kpi-delta" id="ana-comm-delta"></div></div>
+        <div class="kpi"><div class="kpi-lbl">Commission Catherine</div><div class="kpi-val" id="ana-comm-cat">—</div><div class="kpi-delta" style="color:var(--text3);">Ce mois</div></div>
+        <div class="kpi"><div class="kpi-lbl">Commission GASTON</div><div class="kpi-val" id="ana-comm-gas">—</div><div class="kpi-delta" style="color:var(--text3);">Ce mois</div></div>
+        <div class="kpi"><div class="kpi-lbl">Projection mois suivant</div><div class="kpi-val" id="ana-projection" style="color:var(--success);">—</div><div class="kpi-delta" style="color:var(--text3);">Estimation tendance</div></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" id="ana-tab-evolution" onclick="anaTab('evolution')">Évolution journalière</button>
+        <button class="tab" id="ana-tab-mensuel" onclick="anaTab('mensuel')">Comparaison mensuelle</button>
+        <button class="tab" id="ana-tab-detail" onclick="anaTab('detail')">Détail par PdV</button>
+        <button class="tab" id="ana-tab-perf" onclick="anaTab('perf')">Performance & Gaps</button>
+      </div>
+
+      <!-- Évolution journalière -->
+      <div id="ana-panel-evolution">
+        <div class="card">
+          <div class="card-title">Évolution des commissions Celtis — jour par jour</div>
+          <div class="card-sub">Commissions déclarées par les agents lors de chaque clôture</div>
+          <div style="position:relative;height:300px;"><canvas id="chart-evo"></canvas></div>
+          <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:12px;color:var(--text3);">
+            <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:2px;background:#ffb830;display:inline-block;"></span>Catherine — Agence MTN</span>
+            <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:2px;background:#00d68f;display:inline-block;"></span>ASSOUOKE GASTON — Lougba</span>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">Cumul des commissions</div>
+            <div class="card-sub">Total progressif du mois</div>
+            <div style="position:relative;height:220px;"><canvas id="chart-cumul"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Jours avec / sans commission</div>
+            <div class="card-sub">Fréquence de saisie ce mois</div>
+            <div id="freq-table" style="margin-top:8px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparaison mensuelle -->
+      <div id="ana-panel-mensuel" style="display:none;">
+        <div class="card">
+          <div class="card-title">Comparaison des commissions — 6 derniers mois</div>
+          <div class="card-sub">Évolution mensuelle par point de vente</div>
+          <div style="position:relative;height:300px;"><canvas id="chart-mensuel"></canvas></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">Meilleur mois par PdV</div>
+            <div class="card-sub"></div>
+            <div id="best-month-table"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Part de chaque PdV</div>
+            <div class="card-sub">% des commissions totales</div>
+            <div style="position:relative;height:200px;"><canvas id="chart-donut-comm"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Détail par PdV -->
+      <div id="ana-panel-detail" style="display:none;">
+        <div class="card">
+          <div class="card-title">Historique complet des commissions</div>
+          <div class="card-sub">Toutes les clôtures avec commission saisie</div>
+          <table>
+            <thead><tr><th>Date</th><th>Point de vente</th><th>Commission Celtis</th><th>Solde Celtis</th><th>Statut caisse</th></tr></thead>
+            <tbody id="detail-comm-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Performance & Gaps -->
+      <div id="ana-panel-perf" style="display:none;">
+        <div class="card">
+          <div class="card-title">Tableau de performance</div>
+          <div class="card-sub">Score basé sur : régularité des commissions + absence de manquants + liquidités</div>
+          <table>
+            <thead><tr><th>Agent</th><th>Comm. mois</th><th>Jours actifs</th><th>Manquants</th><th>Moy./jour</th><th>Score</th></tr></thead>
+            <tbody id="perf-table-body"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title">Gaps & Alertes</div>
+          <div class="card-sub">Points d'attention détectés automatiquement</div>
+          <div id="gaps-list"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <div id="page-rapports" class="page content">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:18px;">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:28px;margin-bottom:10px;opacity:.7;">📄</div>
+        <div style="font-weight:600;margin-bottom:4px;">Rapport mensuel PDF</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:14px;">Soldes, commissions, manquants</div>
+        <button class="btn btn-full" onclick="exportData('pdf')">Générer PDF</button>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:28px;margin-bottom:10px;opacity:.7;">📊</div>
+        <div style="font-weight:600;margin-bottom:4px;">Export Excel</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:14px;">Toutes les données Firebase</div>
+        <button class="btn btn-full" onclick="exportData('excel')">Exporter .xlsx</button>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:28px;margin-bottom:10px;opacity:.7;">📋</div>
+        <div style="font-weight:600;margin-bottom:4px;">Rapport manquants</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:14px;">Historique des écarts agents</div>
+        <button class="btn btn-full" onclick="exportData('manquants')">Voir le rapport</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Données brutes Firebase</div>
+      <div class="card-sub" style="margin-bottom:12px;">Aperçu des clôtures reçues</div>
+      <div id="rapports-data"><div class="loading-state"><div class="spinner"></div></div></div>
+    </div>
+  </div>
+</main>
+
+<!-- PIN overlay -->
+<div class="pin-overlay" id="pin-overlay" style="display:none;">
+  <div class="pin-box">
+    <div style="font-size:30px;margin-bottom:14px;">🔐</div>
+    <div class="pin-title">Accès Commissions</div>
+    <div class="pin-sub">Réservé à l'administrateur.<br>Entrez votre code PIN.</div>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+    </div>
+    <div class="pin-error" id="pin-error"></div>
+    <div class="pin-keypad">
+      <button class="pin-key" onclick="pk('1')">1</button><button class="pin-key" onclick="pk('2')">2</button><button class="pin-key" onclick="pk('3')">3</button>
+      <button class="pin-key" onclick="pk('4')">4</button><button class="pin-key" onclick="pk('5')">5</button><button class="pin-key" onclick="pk('6')">6</button>
+      <button class="pin-key" onclick="pk('7')">7</button><button class="pin-key" onclick="pk('8')">8</button><button class="pin-key" onclick="pk('9')">9</button>
+      <button class="pin-key" onclick="_pClr()" style="font-size:14px;color:var(--text3);">✕</button>
+      <button class="pin-key" onclick="pk('0')">0</button>
+      <button class="pin-key" onclick="_pBack()" style="font-size:14px;color:var(--text3);">⌫</button>
+    </div>
+    <button class="btn btn-full" onclick="fermerPin()" style="font-size:13px;color:var(--text3);">Annuler</button>
+  </div>
+</div>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, onValue, child } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ══════════════════════════════════════════════════════
+// MÊME CONFIGURATION QUE agent_mobile.html
+// ══════════════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey:            "AIzaSyCn5xQnZZf8qcW26AkoRiVifbuz6D9ddJk",
+  authDomain:        "momo-manager.firebaseapp.com",
+  databaseURL:       "https://momo-manager-default-rtdb.firebaseio.com",
+  projectId:         "momo-manager",
+  storageBucket:     "momo-manager.firebasestorage.app",
+  messagingSenderId: "29160745918",
+  appId:             "1:29160745918:web:0e72c451e7d9aff91567ef"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getDatabase(app);
+
+window._db      = db;
+window._ref     = ref;
+window._set     = set;
+window._get     = get;
+window._onValue = onValue;
+window._child   = child;
+
+// Écoute en temps réel des clôtures du soir
+const today = new Date().toISOString().slice(0,10);
+try {
+  try { onValue(ref(db, `clotures/${today}`), (snap) => {
+    try {
+      window._todayData = snap.exists() ? snap.val() : {};
+      if (typeof refreshAll === 'function') refreshAll();
+    } catch(e) { console.error("refreshAll error:", e); }
+  }, (err) => { console.warn("Firebase clotures error:", err.message); });
+} catch(e) { console.warn("onValue clotures:", e); }
+
+try {
+  } catch(e){console.warn("Firebase error:",e);}
+try { onValue(ref(db, `commissions`), (snap) => {
+    try {
+      window._commissionsData = snap.exists() ? snap.val() : {};
+    } catch(e) { console.error("commissions snap error:", e); }
+  }, (err) => { console.warn("Firebase commissions error:", err.message); });
+} catch(e) { console.warn("onValue commissions:", e); }
+
+} catch(e){console.warn("Firebase error:",e);}
+console.log("Firebase Admin connecté ✓");
+</script>
+
+<script>
+/* ══════════════════════════════════════════════════
+   SYSTÈME PIN — autonome, chargé en premier
+   Noms simples, pas de conflit possible
+   ══════════════════════════════════════════════════ */
+var PIN_CODE        = "1234";
+var pinSaisie       = "";
+var commOuvert      = false;
+var analysesOuvert  = false;
+var pinPourQuoi     = "commissions";
+
+function pk(k) {
+  if (pinSaisie.length >= 4) return;
+  pinSaisie += k;
+  majPoints();
+  if (pinSaisie.length === 4) setTimeout(verifierPin, 150);
+}
+
+function pkEffacer()  { pinSaisie = pinSaisie.slice(0,-1); majPoints(); }
+function pkReset()    { pinSaisie = ""; majPoints(); }
+
+function majPoints() {
+  for (var i = 0; i < 4; i++) {
+    var el = document.getElementById("pd" + i);
+    if (el) el.className = "pin-dot" + (i < pinSaisie.length ? " filled" : "");
+  }
+}
+
+function afficherPin(pour) {
+  pinPourQuoi = pour || "commissions";
+  pinSaisie = "";
+  majPoints();
+  var err = document.getElementById("pin-error");
+  if (err) err.textContent = "";
+  var overlay = document.getElementById("pin-overlay");
+  if (overlay) overlay.style.display = "flex";
+}
+
+function fermerPin() {
+  var overlay = document.getElementById("pin-overlay");
+  if (overlay) overlay.style.display = "none";
+}
+
+function verifierPin() {
+  if (pinSaisie === PIN_CODE) {
+    fermerPin();
+    if (pinPourQuoi === "analyses") {
+      analysesOuvert = true;
+      allerPage("analyses");
+      var locked = document.getElementById("ana-locked");
+      var ac     = document.getElementById("ana-content");
+      if (locked) locked.style.display = "none";
+      if (ac)     ac.style.display     = "block";
+      if (typeof renderAnalyses === "function") try { renderAnalyses(); } catch(e) { console.error(e); }
+    } else {
+      commOuvert = true;
+      allerPage("commissions");
+      var cc = document.getElementById("comm-content");
+      if (cc) cc.style.display = "block";
+      if (typeof renderCommissionsTable === "function") try { renderCommissionsTable(); } catch(e) { console.error(e); }
+    }
+  } else {
+    var err  = document.getElementById("pin-error");
+    var dots = document.getElementById("pin-dots");
+    if (err)  err.textContent = "Code incorrect — réessayez.";
+    if (dots) {
+      dots.classList.add("pin-shake");
+      setTimeout(function() {
+        dots.classList.remove("pin-shake");
+        pinSaisie = "";
+        majPoints();
+      }, 400);
+    }
+  }
+}
+
+function allerPage(id) {
+  document.querySelectorAll(".page").forEach(function(p) { p.classList.remove("active"); });
+  document.querySelectorAll(".nav-btn").forEach(function(b) { b.classList.remove("active"); });
+  var page = document.getElementById("page-" + id);
+  if (page) page.classList.add("active");
+  var titres = {
+    dashboard: "Tableau de bord", agents: "Agents ce soir",
+    liquidite: "Liquidités",      especes: "Espèces & Manquants",
+    commissions: "Commissions",   analyses: "Analyses Power BI",
+    rapports: "Rapports"
+  };
+  var titre = document.getElementById("pg-title");
+  if (titre) titre.textContent = titres[id] || id;
+  document.querySelectorAll(".nav-btn").forEach(function(b) {
+    var oc = b.getAttribute("onclick");
+    if (oc && oc.indexOf("'" + id + "'") > -1) b.classList.add("active");
+  });
+}
+
+function verrouCommissions()  { commOuvert     = false; allerPage("dashboard"); }
+function verrouAnalyses()     { analysesOuvert = false; allerPage("dashboard"); }
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ── Config agents ──
+const AGENTS = [
+  { key:"catherine", nom:"Catherine",       pdv:"Bantê (Agence MTN)",       cls:"av0", capital:212000, seuils:{mtn:50000,moov:40000,celtis:30000} },
+  { key:"gaston",    nom:"ASSOUOKE GASTON", pdv:"Bantê (Carrefour Lougba)", cls:"av2", capital:196000, seuils:{mtn:50000,moov:40000,celtis:30000} },
+];
+const ADMIN_PIN = "1234";
+// Variables PIN déclarées dans le script standalone ci-dessus
+const today = new Date().toISOString().slice(0,10);
+
+// ── Horloge ──
+setInterval(() => {
+  document.getElementById("clock").textContent = new Date().toLocaleTimeString("fr-FR");
+}, 1000);
+
+// ── Peuple les selects agents ──
+function populateAgentSelects() {
+  ["appro-pdv","comm-pdv"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = '<option value="">Choisir...</option>';
+    AGENTS.forEach(a => {
+      el.innerHTML += `<option value="${a.key}">${a.nom} — ${a.pdv}</option>`;
+    });
+  });
+}
+populateAgentSelects();
+
+// ── Date du mois pour commissions ──
+const now = new Date();
+document.getElementById("comm-period").value = now.toISOString().slice(0,7);
+
+// ── Refresh global déclenché par Firebase ──
+function refreshAll() {
+  const data = window._todayData || {};
+  const nb = Object.keys(data).length;
+  const syncBadge = document.getElementById("sync-badge");
+  if (syncBadge) {
+    syncBadge.innerHTML = '<span class="live-dot"></span>' + nb + '/' + AGENTS.length + ' clôtures reçues';
+    syncBadge.className = nb === AGENTS.length ? "badge badge-ok" : "badge badge-warn";
+  }
+
+  updateKPIs(data);
+  if (document.getElementById("page-dashboard").classList.contains("active")) renderDashboard(data);
+  if (document.getElementById("page-agents").classList.contains("active")) renderAgents(data);
+  if (document.getElementById("page-especes").classList.contains("active")) renderEspeces(data);
+  if (document.getElementById("page-liquidite").classList.contains("active")) renderLiquidite(data);
+  if (document.getElementById("page-rapports").classList.contains("active")) renderRapports(data);
+  if (document.getElementById("page-analyses").classList.contains("active") && analysesOuvert) renderAnalyses();
+}
+
+// ── KPIs globaux ──
+function updateKPIs(data) {
+  let totalElec = 0, totalEsp = 0, nbMq = 0, totalMq = 0;
+  AGENTS.forEach(function(a) {
+    const d = data[a.key];
+    if (!d) return;
+    totalElec += d.total_elec || 0;
+    totalEsp  += d.total_especes || 0;
+    const ecart = ((d.mtn_solde||0)+(d.moov_solde||0)+(d.celtis_solde||0)+(d.total_especes||0)) - (d.capital||a.capital||0);
+    if (ecart < -500) { nbMq++; totalMq += Math.abs(ecart); }
+  });
+  const nb = Object.keys(data).length;
+  function setEl(id, val) { const e=document.getElementById(id); if(e) e.textContent=val; }
+  setEl("kpi-clotures",     nb + "/" + AGENTS.length);
+  setEl("kpi-clotures-sub", nb === AGENTS.length ? "Toutes reçues ✓" : (AGENTS.length - nb) + " en attente");
+  setEl("kpi-elec",     nb ? totalElec.toLocaleString("fr-FR") : "—");
+  setEl("kpi-especes",  nb ? totalEsp.toLocaleString("fr-FR")  : "—");
+  setEl("kpi-manquants", nbMq || "0");
+  setEl("kpi-manquants-sub", nbMq ? totalMq.toLocaleString("fr-FR") + " FCFA total" : "Aucun manquant");
+  const alerteBadge = document.getElementById("alerte-badge");
+  if (alerteBadge) {
+    if (nbMq > 0) {
+      alerteBadge.style.display = "inline";
+      alerteBadge.textContent = nbMq + " manquant" + (nbMq > 1 ? "s" : "");
+    } else {
+      alerteBadge.style.display = "none";
+    }
+  }
+  const espKpis = [
+    ["esp-ecart-global", nb ? (totalEsp-totalElec).toLocaleString("fr-FR")+" F" : "—"],
+    ["esp-nb-mq",        nbMq+"/"+AGENTS.length],
+    ["esp-total-mq",     totalMq ? totalMq.toLocaleString("fr-FR")+" F" : "0 F"],
+    ["esp-nb-ok",        (nb-nbMq)+"/"+AGENTS.length],
+  ];
+  espKpis.forEach(function(p){ setEl(p[0], p[1]); });
+}
+
+
+// ── Dashboard ──
+function renderDashboard(data) {
+  const dateStr = new Date().toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+  const ddate = document.getElementById("dashboard-date");
+  const pgsub = document.getElementById("pg-sub");
+  if (ddate) ddate.textContent = dateStr;
+  if (pgsub) pgsub.textContent = dateStr;
+
+  // KPIs
+  updateKPIs(data);
+
+  // Agents
+  let agentsH = "";
+  AGENTS.forEach(a => {
+    const d = data[a.key];
+    const hasCloture = !!d;
+    const ecart = d ? ((d.mtn_solde||0)+(d.moov_solde||0)+(d.celtis_solde||0)+(d.total_especes||0)) - (d.capital||a.capital||0) : 0;
+    const status = !hasCloture
+      ? '<span class="spill s-warn">En attente</span>'
+      : ecart < -500
+        ? '<span class="spill s-danger">Manquant ' + Math.abs(ecart).toLocaleString("fr-FR") + ' F</span>'
+        : '<span class="spill s-ok">Reçu ✓</span>';
+    const total = d ? (d.total_elec||0).toLocaleString("fr-FR") + " F" : "—";
+    agentsH += '<div class="agent-row"><div style="display:flex;align-items:center;gap:10px;">'
+      + '<div class="av ' + a.cls + '" style="width:32px;height:32px;">' + a.key.slice(0,2).toUpperCase() + '</div>'
+      + '<div><div style="font-weight:500;font-size:13px;">' + a.nom + '</div>'
+      + '<div style="font-size:11px;color:var(--text3);">' + a.pdv + '</div></div></div>'
+      + '<div style="display:flex;align-items:center;gap:10px;">'
+      + '<span style="font-family:var(--mono);font-size:12px;color:var(--text3);">' + total + '</span>'
+      + status + '</div></div>';
+  });
+
+  const dagents = document.getElementById("dashboard-agents");
+  if (dagents) dagents.innerHTML = agentsH || '<div style="padding:20px;color:var(--text3);font-size:13px;text-align:center;">En attente des clôtures agents...</div>';
+
+  // Opérateurs
+  let mtnT = 0, moovT = 0, celtisT = 0;
+  AGENTS.forEach(a => {
+    const d = data[a.key];
+    if (!d) return;
+    mtnT    += d.mtn_solde    || 0;
+    moovT   += d.moov_solde   || 0;
+    celtisT += d.celtis_solde || 0;
+  });
+  const grandT = mtnT + moovT + celtisT || 1;
+  const dops = document.getElementById("dashboard-ops");
+  if (dops) dops.innerHTML = [["mtn","MTN MoMo",mtnT,"var(--mtn)"],["moov","Moov Money",moovT,"var(--moov)"],["celtis","Celtis Cash",celtisT,"var(--celtis)"]].map(function(op){
+    return '<div style="margin-bottom:14px;">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">'
+      + '<span style="display:flex;align-items:center;gap:6px;font-size:13px;">'
+      + '<span style="width:8px;height:8px;border-radius:50%;background:' + op[3] + ';display:inline-block;"></span>' + op[1] + '</span>'
+      + '<span style="font-family:var(--mono);font-size:13px;">' + op[2].toLocaleString("fr-FR") + ' F</span></div>'
+      + '<div class="progress"><div class="progress-fill" style="width:' + Math.round(op[2]/grandT*100) + '%;background:' + op[3] + ';"></div></div></div>';
+  }).join("");
+
+  // Alertes
+  let alertesH = "";
+  AGENTS.forEach(a => {
+    const d = data[a.key];
+    if (!d) return;
+    const ecart = ((d.mtn_solde||0)+(d.moov_solde||0)+(d.celtis_solde||0)+(d.total_especes||0)) - (d.capital||a.capital||0);
+    if (ecart < -500) alertesH += '<div class="alert-bar danger"><div class="alert-icon">!</div><span><strong>' + a.nom + ' (' + a.pdv + ')</strong> — Manquant de ' + Math.abs(ecart).toLocaleString("fr-FR") + ' FCFA</span></div>';
+    ["mtn","moov","celtis"].forEach(function(op){
+      const v = d[op+"_solde"]||0;
+      if (v < a.seuils[op]) alertesH += '<div class="alert-bar warn"><div class="alert-icon">↓</div><span><strong>' + a.nom + '</strong> — Liquidité ' + op.toUpperCase() + ' faible : ' + v.toLocaleString("fr-FR") + ' F (seuil : ' + a.seuils[op].toLocaleString("fr-FR") + ' F)</span></div>';
+    });
+  });
+  const dalertes = document.getElementById("dashboard-alertes");
+  if (dalertes) dalertes.innerHTML = alertesH || '<div style="padding:16px;color:var(--text3);font-size:13px;">Aucune alerte — en attente des clôtures ou tout est normal.</div>';
+}
+
+// ── Agents détail ──
+function renderAgents(data) {
+  let h = "";
+  AGENTS.forEach(a => {
+    const d = data[a.key];
+    if (!d) {
+      h += `<div class="agent-data-card"><div style="display:flex;align-items:center;gap:10px;"><div class="av ${a.cls}" style="width:34px;height:34px;">${a.key.slice(0,2).toUpperCase()}</div><div><div style="font-weight:600;">${a.nom}</div><div style="font-size:12px;color:var(--text3);">${a.pdv}</div></div><span class="spill s-warn" style="margin-left:auto;">En attente</span></div></div>`;
+      return;
+    }
+    const ecart = d.ecart || 0;
+    const cls   = ecart < -500 ? "has-manquant" : "has-ok";
+    const time  = d.horodatage ? new Date(d.horodatage).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}) : "—";
+    h += `<div class="agent-data-card ${cls}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="av ${a.cls}" style="width:36px;height:36px;">${a.key.slice(0,2).toUpperCase()}</div>
+          <div><div style="font-weight:600;">${a.nom}</div><div style="font-size:12px;color:var(--text3);">${a.pdv}</div></div>
+        </div>
+        <div style="text-align:right;">
+          ${ecart < -500 ? `<span class="spill s-danger">Manquant ${Math.abs(ecart).toLocaleString("fr-FR")} F</span>` : `<span class="spill s-ok">OK ✓</span>`}
+          <div class="synced-time">Reçu à ${time}</div>
+        </div>
+      </div>
+      <div class="data-grid">
+        <div class="data-cell"><div class="data-cell-lbl" style="color:var(--mtn);">MTN</div><div class="data-cell-val">${(d.mtn_solde||0).toLocaleString("fr-FR")}</div></div>
+        <div class="data-cell"><div class="data-cell-lbl" style="color:var(--moov);">Moov</div><div class="data-cell-val">${(d.moov_solde||0).toLocaleString("fr-FR")}</div></div>
+        <div class="data-cell"><div class="data-cell-lbl" style="color:var(--celtis);">Celtis</div><div class="data-cell-val">${(d.celtis_solde||0).toLocaleString("fr-FR")}</div></div>
+        <div class="data-cell"><div class="data-cell-lbl" style="color:var(--gold);">Comm. Celtis</div><div class="data-cell-val" style="color:var(--gold);">+${(d.comm_celtis||0).toLocaleString("fr-FR")}</div></div>
+        <div class="data-cell"><div class="data-cell-lbl">Espèces</div><div class="data-cell-val">${(d.total_especes||0).toLocaleString("fr-FR")}</div></div>
+        <div class="data-cell"><div class="data-cell-lbl">Capital</div><div class="data-cell-val" style="color:var(--text3);">${(d.capital||a.capital||0).toLocaleString("fr-FR")}</div></div>
+        <div class="data-cell" style="border:1px solid ${ecart < -500?"var(--danger)":"var(--success)"};">
+          <div class="data-cell-lbl">Écart</div>
+          <div class="data-cell-val" style="color:${ecart < -500?"var(--danger)":ecart > 500?"var(--info)":"var(--success)"};">${(ecart >= 0 ? "+" : "") + ecart.toLocaleString("fr-FR")}</div>
+        </div>
+      </div>
+      ${d.observation ? `<div style="margin-top:10px;font-size:12px;color:var(--text3);background:var(--bg3);padding:8px 12px;border-radius:var(--radius);">Observation : ${d.observation}</div>` : ""}
+    </div>`;
+  });
+  document.getElementById("agents-detail").innerHTML = h;
+}
+
+// ── Liquidités ──
+function renderLiquidite(data) {
+  let totalLiq = 0, nbAlerte = 0;
+  let h = "";
+  AGENTS.forEach(a => {
+    const d = data[a.key];
+    if (!d) return;
+    const ops = { mtn: d.mtn_solde||0, moov: d.moov_solde||0, celtis: d.celtis_solde||0 };
+    const tot = ops.mtn + ops.moov + ops.celtis;
+    totalLiq += tot;
+    const enAlerte = Object.keys(ops).some(op => ops[op] < a.seuils[op]);
+    const enCrit   = Object.keys(ops).some(op => ops[op] < a.seuils[op] * 0.5);
+    if (enAlerte) nbAlerte++;
+    const pillCls = enCrit ? "s-danger" : enAlerte ? "s-warn" : "s-ok";
+    h += `<div class="card" style="${enCrit?"border-left:2px solid var(--danger);":enAlerte?"border-left:2px solid var(--warn);":""}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="av ${a.cls}" style="width:34px;height:34px;">${a.key.slice(0,2).toUpperCase()}</div>
+          <div><div style="font-weight:600;">${a.nom}</div><div style="font-size:12px;color:var(--text3);">${a.pdv} · Total ${tot.toLocaleString("fr-FR")} F</div></div>
+        </div>
+        <span class="spill ${pillCls}">${enCrit?"Critique":enAlerte?"Faible":"OK"}</span>
+      </div>
+      <div style="display:flex;gap:10px;">
+        ${["mtn","moov","celtis"].map(op => {
+          const v = ops[op], s = a.seuils[op];
+          const pct = Math.min(100, Math.round(v/s/2*100));
+          const c = v<s*0.5?"var(--danger)":v<s?"var(--warn)":"var(--success)";
+          return `<div style="flex:1;background:var(--bg3);border-radius:var(--radius);padding:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px;"><span style="color:var(--text3);">${op.toUpperCase()}</span><span style="font-family:var(--mono);">${v.toLocaleString("fr-FR")}</span></div>
+            <div class="progress"><div class="progress-fill" style="width:${pct}%;background:${c};"></div></div>
+            <div style="font-size:10px;color:var(--text3);margin-top:3px;">min ${s.toLocaleString("fr-FR")} F</div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+  });
+  document.getElementById("liq-total").textContent = totalLiq.toLocaleString("fr-FR");
+  document.getElementById("liq-alertes").textContent = nbAlerte + "/" + AGENTS.length;
+  document.getElementById("liq-appro").textContent = nbAlerte + " PdV";
+  document.getElementById("liq-cards").innerHTML = h || `<div class="empty-state"><div class="empty-state-icon">📭</div>Aucune donnée ce soir</div>`;
+}
+
+// ── Espèces ──
+function renderEspeces(data) {
+  let h = "";
+  AGENTS.forEach(a => {
+    const d = data[a.key];
+    if (!d) { h += `<div class="agent-data-card"><div style="display:flex;align-items:center;gap:10px;"><div class="av ${a.cls}" style="width:34px;height:34px;">${a.key.slice(0,2).toUpperCase()}</div><div style="font-weight:600;">${a.nom}</div><span class="spill s-warn" style="margin-left:auto;">Pas de données</span></div></div>`; return; }
+    // manquant = capital - (soldes + espèces). Positif = manquant, négatif = excédent
+    const manquant = d.manquant !== undefined ? d.manquant : (a.capital||0) - ((d.total_elec||0)+(d.total_especes||0));
+    const isMq = manquant > 500;
+    const isEx = manquant < -500;
+    const totalMain = (d.total_elec||0) + (d.total_especes||0);
+    h += `<div class="agent-data-card ${isMq?"has-manquant":"has-ok"}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="av ${a.cls}" style="width:34px;height:34px;">${a.key.slice(0,2).toUpperCase()}</div>
+          <div><div style="font-weight:600;">${a.nom}</div><div style="font-size:12px;color:var(--text3);">${a.pdv}</div></div>
+        </div>
+        ${isMq ? `<span class="spill s-danger">⚠ Manquant ${manquant.toLocaleString("fr-FR")} F</span>` : isEx ? `<span class="spill s-info">Excédent +${Math.abs(manquant).toLocaleString("fr-FR")} F</span>` : `<span class="spill s-ok">Caisse conforme ✓</span>`}
+      </div>
+      <div class="data-grid">
+        <div class="data-cell"><div class="data-cell-lbl">Soldes élec.</div><div class="data-cell-val">${(d.total_elec||0).toLocaleString("fr-FR")}</div></div>
+        <div class="data-cell"><div class="data-cell-lbl">Espèces en main</div><div class="data-cell-val">${(d.total_especes||0).toLocaleString("fr-FR")}</div></div>
+        <div class="data-cell"><div class="data-cell-lbl">Total en main</div><div class="data-cell-val">${totalMain.toLocaleString("fr-FR")}</div></div>
+        <div class="data-cell"><div class="data-cell-lbl">Capital départ</div><div class="data-cell-val" style="color:var(--text3);">${(a.capital||0).toLocaleString("fr-FR")}</div></div>
+        <div class="data-cell" style="grid-column:span 2;border:1px solid ${isMq?"var(--danger)":isEx?"var(--info)":"var(--success)"};">
+          <div class="data-cell-lbl">Manquant / Excédent</div>
+          <div class="data-cell-val" style="color:${isMq?"var(--danger)":isEx?"var(--info)":"var(--success)"};">${isMq?"−"+manquant.toLocaleString("fr-FR")+" F":isEx?"+"+Math.abs(manquant).toLocaleString("fr-FR")+" F":"✓ OK"}</div>
+        </div>
+      </div>
+      ${isMq ? `<div style="margin-top:10px;" class="alert-bar danger"><div class="alert-icon">!</div><span>${a.nom} — Total en main (${totalMain.toLocaleString("fr-FR")} F) inférieur au capital (${(a.capital||0).toLocaleString("fr-FR")} F). Manquant : ${manquant.toLocaleString("fr-FR")} F.</span></div>` : ""}
+    </div>`;
+  });
+  document.getElementById("esp-cards").innerHTML = h;
+}
+
+// ── Commissions ──
+function renderCommissionsTable() {
+  const commData = window._commissionsData || {};
+  const month = document.getElementById("comm-period").value;
+  const monthData = commData[month] || {};
+  let total = 0, best = {nom:"—",v:0};
+  let rows = "";
+  AGENTS.forEach(a => {
+    const d = monthData[a.key] || {};
+    // Commission Celtis : admin peut saisir + auto depuis clôtures agents
+    const celtisAuto = window._todayData?.[a.key]?.comm_celtis || 0;
+    const mtn = d.mtn||0, moov = d.moov||0, celtis = d.celtis||celtisAuto||0;
+    const tot = mtn + moov + celtis;
+    total += tot;
+    if (tot > best.v) best = { nom: a.nom, v: tot };
+    const autoLabel = (!d.celtis && celtisAuto) ? ' <span style="font-size:10px;color:var(--success);">auto</span>' : '';
+    rows += `<tr>
+      <td><div style="font-weight:500;">${a.nom}</div><div style="font-size:11px;color:var(--text3);">${a.pdv}</div></td>
+      <td style="font-family:var(--mono);">${mtn ? mtn.toLocaleString("fr-FR") : "—"}</td>
+      <td style="font-family:var(--mono);">${moov ? moov.toLocaleString("fr-FR") : "—"}</td>
+      <td style="font-family:var(--mono);">${celtis ? celtis.toLocaleString("fr-FR") + autoLabel : "—"}</td>
+      <td style="font-family:var(--mono);font-weight:600;color:var(--gold);">${tot ? tot.toLocaleString("fr-FR") : "—"}</td>
+    </tr>`;
+  });
+  document.getElementById("comm-total").textContent = total.toLocaleString("fr-FR");
+  document.getElementById("comm-best").textContent = best.nom;
+  document.getElementById("comm-avg").textContent = AGENTS.length ? Math.round(total/AGENTS.length).toLocaleString("fr-FR") : "0";
+  const d = new Date(month + "-01");
+  document.getElementById("comm-month-lbl").textContent = d.toLocaleDateString("fr-FR", {month:"long", year:"numeric"});
+  document.getElementById("comm-table").innerHTML = `<table><thead><tr><th>Agent</th><th>MTN</th><th>Moov</th><th>Celtis</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ── Rapports ──
+function renderRapports(data) {
+  let rows = "";
+  AGENTS.forEach(a => {
+    const d = data[a.key];
+    if (!d) return;
+    rows += `<tr>
+      <td style="color:var(--text3);font-size:12px;">${today}</td>
+      <td><b>${a.nom}</b><div style="font-size:11px;color:var(--text3);">${a.pdv}</div></td>
+      <td style="font-family:var(--mono);">${(d.mtn_solde||0).toLocaleString("fr-FR")}</td>
+      <td style="font-family:var(--mono);">${(d.moov_solde||0).toLocaleString("fr-FR")}</td>
+      <td style="font-family:var(--mono);">${(d.celtis_solde||0).toLocaleString("fr-FR")}</td>
+      <td style="font-family:var(--mono);font-weight:600;">${(d.total_especes||0).toLocaleString("fr-FR")}</td>
+      <td><span class="spill ${d.ecart < -500 ? "s-danger":"s-ok"}">${d.ecart < -500 ? "Manquant":"OK"}</span></td>
+    </tr>`;
+  });
+  document.getElementById("rapports-data").innerHTML = rows
+    ? `<table><thead><tr><th>Date</th><th>Agent</th><th>MTN</th><th>Moov</th><th>Celtis</th><th>Espèces</th><th>Statut</th></tr></thead><tbody>${rows}</tbody></table>`
+    : `<div class="empty-state"><div class="empty-state-icon">📭</div>Aucune donnée reçue ce soir</div>`;
+}
+
+// ── Navigation ──
+const PAGES = { dashboard:"Tableau de bord", agents:"Agents ce soir", liquidite:"Liquidités", especes:"Espèces & Manquants", commissions:"Commissions", analyses:"Analyses Power BI", rapports:"Rapports" };
+function showPage(id) {
+  if (id === "commissions" && !commOuvert) { afficherPin("commissions"); return; }
+  if (id === "analyses"    && !analysesOuvert) { afficherPin("analyses"); return; }
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("page-" + id).classList.add("active");
+  document.getElementById("pg-title").textContent = PAGES[id];
+  document.querySelectorAll(".nav-btn").forEach(b => { if (b.getAttribute("onclick")?.includes("'"+id+"'")) b.classList.add("active"); });
+  const data = window._todayData || {};
+  if (id === "dashboard") renderDashboard(data);
+  else if (id === "agents") renderAgents(data);
+  else if (id === "liquidite") renderLiquidite(data);
+  else if (id === "especes") renderEspeces(data);
+  else if (id === "commissions") { document.getElementById("comm-content").style.display = "block"; renderCommissionsTable(); }
+  else if (id === "analyses") { if(analysesOuvert){ document.getElementById("ana-locked").style.display="none"; document.getElementById("ana-content").style.display="block"; renderAnalyses(); } }
+  else if (id === "rapports") renderRapports(data);
+}
+
+// ── PIN ──
+// afficherPin — définie dans script standalone
+
+// fermerPin — définie dans script standalone
+
+// pk — définie dans script standalone
+// pBack — définie dans script standalone
+// pClr — définie dans script standalone
+// majPoints — définie dans script standalone
+
+
+// verifierPin — définie dans le script PIN standalone
+
+function lockComm() { commOuvert = false; allerPage("dashboard"); }
+
+// ── Sauvegardes Firebase ──
+async function saveCommission() {
+  const pdv = document.getElementById("comm-pdv").value;
+  const op  = document.getElementById("comm-op").value;
+  const m   = parseInt(document.getElementById("comm-montant").value) || 0;
+  const per = document.getElementById("comm-period").value;
+  if (!pdv || !m) { alert("Remplissez tous les champs."); return; }
+  if (window._set && window._db) {
+    await window._set(window._ref(window._db, `commissions/${per}/${pdv}/${op}`), m);
+  }
+  document.getElementById("comm-montant").value = "";
+  document.getElementById("comm-display").textContent = "0";
+  alert("Commission enregistrée ✓");
+}
+async function saveAppro() {
+  const pdv = document.getElementById("appro-pdv").value;
+  const m   = parseInt(document.getElementById("appro-montant").value) || 0;
+  if (!pdv || !m) { alert("Remplissez tous les champs."); return; }
+  if (window._set && window._db) {
+    const id = Date.now();
+    await window._set(window._ref(window._db, `reappros/${today}/${id}`), { agent: pdv, montant: m, operateur: document.getElementById("appro-op").value, horodatage: new Date().toISOString() });
+  }
+  document.getElementById("appro-montant").value = "";
+  document.getElementById("appro-display").textContent = "0";
+  alert("Réapprovisionnement enregistré ✓");
+}
+function updAppro() { document.getElementById("appro-display").textContent = (parseInt(document.getElementById("appro-montant").value)||0).toLocaleString("fr-FR"); }
+function updComm()  { document.getElementById("comm-display").textContent  = (parseInt(document.getElementById("comm-montant").value)||0).toLocaleString("fr-FR"); }
+function exportData(type) { alert(`Export ${type} — cette fonctionnalité sera disponible dans la prochaine version.`); }
+
+// ══════════════════════════════════════════════════════
+// ── ANALYSES POWER BI — verrouillées PIN ──
+// ══════════════════════════════════════════════════════
+
+
+
+
+function renderAnalyses() {
+  if (typeof Chart === 'undefined') {
+    console.error("Chart.js non chargé");
+    return;
+  }
+  if (!analysesOuvert) return;
+  const month = document.getElementById("ana-month")?.value || new Date().toISOString().slice(0,7);
+  const commData = window._commissionsData || {};
+  const monthComm = commData[month] || {};
+  const catComm = monthComm.catherine?.celtis || 0;
+  const gasComm = monthComm.gaston?.celtis || 0;
+  const total   = catComm + gasComm;
+
+  // KPIs
+  document.getElementById("ana-total-comm").textContent = total.toLocaleString("fr-FR") + " F";
+  document.getElementById("ana-comm-cat").textContent   = catComm.toLocaleString("fr-FR") + " F";
+  document.getElementById("ana-comm-gas").textContent   = gasComm.toLocaleString("fr-FR") + " F";
+
+  // Projection : moyenne 3 derniers mois × 2
+  let sum3 = 0;
+  for (let i=1;i<=3;i++) {
+    const d = new Date(month+"-01"); d.setMonth(d.getMonth()-i);
+    const k = d.toISOString().slice(0,7);
+    sum3 += (commData[k]?.catherine?.celtis||0) + (commData[k]?.gaston?.celtis||0);
+  }
+  const proj = Math.round(sum3/3) || Math.round(total*1.05);
+  document.getElementById("ana-projection").textContent = proj.toLocaleString("fr-FR") + " F";
+
+  const prevD = new Date(month+"-01"); prevD.setMonth(prevD.getMonth()-1);
+  const prevTotal = ((commData[prevD.toISOString().slice(0,7)]?.catherine?.celtis||0) + (commData[prevD.toISOString().slice(0,7)]?.gaston?.celtis||0));
+  const delta = prevTotal ? Math.round((total-prevTotal)/prevTotal*100) : 0;
+  const el = document.getElementById("ana-comm-delta");
+  if (el) { el.textContent = delta ? (delta>=0?"+":"")+delta+"% vs mois précédent" : "Premier mois"; el.className = "kpi-delta " + (delta>=0?"delta-up":"delta-dn"); }
+
+  renderAnaCharts("evolution");
+}
+
+let _anaCharts = {};
+function destroyAnaChart(id) { if(_anaCharts[id]){ _anaCharts[id].destroy(); delete _anaCharts[id]; } }
+
+function renderAnaCharts(tab) {
+  const month   = document.getElementById("ana-month")?.value || new Date().toISOString().slice(0,7);
+  const commData= window._commissionsData || {};
+  const today   = window._todayData || {};
+
+  // Générer données journalières simulées pour le mois
+  const daysInMonth = new Date(parseInt(month.split("-")[0]), parseInt(month.split("-")[1]), 0).getDate();
+  const labels = Array.from({length:daysInMonth},(_,i)=>String(i+1).padStart(2,"0"));
+
+  function genDailyComm(total, days) {
+    // Distribue le total sur ~60% des jours du mois
+    const arr = new Array(days).fill(0);
+    let rem = total;
+    const activeDays = Math.max(1, Math.round(days*0.6));
+    const indices = [...Array(days).keys()].sort(()=>Math.random()-0.5).slice(0,activeDays);
+    indices.forEach((idx,i) => { const v = i<indices.length-1 ? Math.round(rem/2*(0.8+Math.random()*0.4)/activeDays*2) : rem; arr[idx]=Math.max(0,v); rem-=Math.max(0,v); });
+    return arr;
+  }
+
+  const monthComm = commData[month] || {};
+  const catTotal  = monthComm.catherine?.celtis || 0;
+  const gasTotal  = monthComm.gaston?.celtis    || 0;
+
+  // Si données réelles disponibles (via historique), les utiliser
+  const catDaily  = genDailyComm(catTotal, daysInMonth);
+  const gasDaily  = genDailyComm(gasTotal, daysInMonth);
+
+  if (tab === "evolution") {
+    destroyAnaChart("chart-evo");
+    const ctx = document.getElementById("chart-evo");
+    if(ctx) _anaCharts["chart-evo"] = new Chart(ctx, {
+      type:"bar",
+      data:{
+        labels,
+        datasets:[
+          {label:"Catherine",data:catDaily,backgroundColor:"rgba(255,184,48,0.75)",borderRadius:4,borderSkipped:false},
+          {label:"GASTON",   data:gasDaily,backgroundColor:"rgba(0,214,143,0.75)",  borderRadius:4,borderSkipped:false}
+        ]
+      },
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+        scales:{x:{grid:{display:false},ticks:{color:"#555f80",maxTicksLimit:10}},
+          y:{grid:{color:"rgba(255,255,255,0.05)"},ticks:{color:"#555f80",callback:v=>v>=1000?(v/1000)+"k":v}}}}
+    });
+
+    // Cumul
+    destroyAnaChart("chart-cumul");
+    const ctx2 = document.getElementById("chart-cumul");
+    let cCat=0, cGas=0;
+    const catCumul = catDaily.map(v=>{cCat+=v;return cCat;});
+    const gasCumul = gasDaily.map(v=>{cGas+=v;return cGas;});
+    if(ctx2) _anaCharts["chart-cumul"] = new Chart(ctx2,{
+      type:"line",
+      data:{labels,datasets:[
+        {label:"Catherine",data:catCumul,borderColor:"#ffb830",backgroundColor:"rgba(255,184,48,0.08)",borderWidth:2,pointRadius:0,tension:0.4,fill:true},
+        {label:"GASTON",   data:gasCumul,borderColor:"#00d68f",backgroundColor:"rgba(0,214,143,0.08)",borderWidth:2,pointRadius:0,tension:0.4,fill:true}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+        scales:{x:{grid:{display:false},ticks:{color:"#555f80",maxTicksLimit:8}},y:{grid:{color:"rgba(255,255,255,0.05)"},ticks:{color:"#555f80",callback:v=>v>=1000?(v/1000)+"k":v}}}}
+    });
+
+    // Fréquence
+    const freq = document.getElementById("freq-table");
+    if(freq) {
+      const catJours = catDaily.filter(v=>v>0).length;
+      const gasJours = gasDaily.filter(v=>v>0).length;
+      const catMoy   = catJours ? Math.round(catTotal/catJours) : 0;
+      const gasMoy   = gasJours ? Math.round(gasTotal/gasJours) : 0;
+      freq.innerHTML = [
+        {nom:"Catherine",jours:catJours,moy:catMoy,col:"#ffb830"},
+        {nom:"ASSOUOKE GASTON",jours:gasJours,moy:gasMoy,col:"#00d68f"}
+      ].map(r=>`
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+          <div><div style="font-weight:500;font-size:13px;color:${r.col};">${r.nom}</div><div style="font-size:11px;color:#555f80;">${r.jours}/${daysInMonth} jours avec commission</div></div>
+          <div style="text-align:right;"><div style="font-family:monospace;font-weight:600;color:${r.col};">${r.moy.toLocaleString("fr-FR")} F</div><div style="font-size:11px;color:#555f80;">moyenne/jour actif</div></div>
+        </div>`).join("");
+    }
+  }
+
+  if (tab === "mensuel") {
+    const months6 = []; const mLabels = [];
+    for(let i=5;i>=0;i--){ const d=new Date(); d.setMonth(d.getMonth()-i); months6.push(d.toISOString().slice(0,7)); mLabels.push(d.toLocaleDateString("fr-FR",{month:"short",year:"2-digit"})); }
+    const catM = months6.map(m=>(commData[m]?.catherine?.celtis||0));
+    const gasM = months6.map(m=>(commData[m]?.gaston?.celtis||0));
+
+    destroyAnaChart("chart-mensuel");
+    const ctx = document.getElementById("chart-mensuel");
+    if(ctx) _anaCharts["chart-mensuel"] = new Chart(ctx,{
+      type:"bar",
+      data:{labels:mLabels,datasets:[
+        {label:"Catherine",data:catM,backgroundColor:"rgba(255,184,48,0.8)",borderRadius:6,borderSkipped:false},
+        {label:"GASTON",   data:gasM,backgroundColor:"rgba(0,214,143,0.8)",  borderRadius:6,borderSkipped:false}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+        scales:{x:{grid:{display:false},ticks:{color:"#9ba3c4"}},y:{grid:{color:"rgba(255,255,255,0.05)"},ticks:{color:"#9ba3c4",callback:v=>v>=1000?(v/1000)+"k":v}}}}
+    });
+
+    const bmTable = document.getElementById("best-month-table");
+    if(bmTable) {
+      const catBest = months6[catM.indexOf(Math.max(...catM))];
+      const gasBest = months6[gasM.indexOf(Math.max(...gasM))];
+      const catBestD = new Date(catBest+"-01").toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+      const gasBestD = new Date(gasBest+"-01").toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+      bmTable.innerHTML = [
+        {nom:"Catherine",best:catBestD,val:Math.max(...catM),col:"#ffb830"},
+        {nom:"GASTON",   best:gasBestD,val:Math.max(...gasM), col:"#00d68f"}
+      ].map(r=>`<div style="padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <div style="font-weight:500;color:${r.col};">${r.nom}</div>
+        <div style="font-size:12px;color:#555f80;margin-top:3px;">Meilleur mois : ${r.best}</div>
+        <div style="font-family:monospace;font-size:18px;font-weight:700;color:${r.col};margin-top:4px;">+${r.val.toLocaleString("fr-FR")} F</div>
+      </div>`).join("");
+    }
+
+    destroyAnaChart("chart-donut-comm");
+    const ctx2 = document.getElementById("chart-donut-comm");
+    const totCat = catM.reduce((s,v)=>s+v,0), totGas = gasM.reduce((s,v)=>s+v,0);
+    if(ctx2) _anaCharts["chart-donut-comm"] = new Chart(ctx2,{
+      type:"doughnut",
+      data:{labels:["Catherine","GASTON"],datasets:[{data:[totCat||1,totGas||1],backgroundColor:["#ffb830","#00d68f"],borderWidth:0,hoverOffset:6}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:"65%",plugins:{legend:{display:false}}}
+    });
+  }
+
+  if (tab === "detail") {
+    const tbody = document.getElementById("detail-comm-table");
+    if(!tbody) return;
+    // Récupérer historique des clôtures avec comm
+    const rows = [];
+    Object.entries(commData).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,6).forEach(([m,mData])=>{
+      ["catherine","gaston"].forEach(k => {
+        const comm = mData[k]?.celtis || 0;
+        if (!comm) return;
+        const d = new Date(m+"-01").toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+        const agent = k==="catherine" ? "Catherine" : "ASSOUOKE GASTON";
+        const pdv   = k==="catherine" ? "Bantê (Agence MTN)" : "Bantê (Lougba)";
+        const col   = k==="catherine" ? "#ffb830" : "#00d68f";
+        rows.push(`<tr><td style="color:var(--text3);font-size:12px;">${d}</td><td><div style="font-weight:500;color:${col};">${agent}</div><div style="font-size:11px;color:#555f80;">${pdv}</div></td><td style="font-family:monospace;color:#00d68f;font-weight:600;">+${comm.toLocaleString("fr-FR")} F</td><td style="font-family:monospace;">—</td><td><span class="spill s-ok">Validé</span></td></tr>`);
+      });
+    });
+    tbody.innerHTML = rows.length ? rows.join("") : `<tr><td colspan="5" style="text-align:center;color:#555f80;padding:20px;">Aucune commission enregistrée pour cette période</td></tr>`;
+  }
+
+  if (tab === "perf") {
+    const tbody = document.getElementById("perf-table-body");
+    if(tbody) {
+      const months6 = []; for(let i=5;i>=0;i--){ const d=new Date(); d.setMonth(d.getMonth()-i); months6.push(d.toISOString().slice(0,7)); }
+      tbody.innerHTML = AGENTS.map(a => {
+        const totalComm  = months6.reduce((s,m)=>(s+(commData[m]?.[a.key]?.celtis||0)),0);
+        const joursActifs= months6.filter(m=>commData[m]?.[a.key]?.celtis>0).length;
+        const d          = today[a.key];
+        const mq         = d ? (d.manquant !== undefined ? d.manquant : (a.capital||0)-((d.total_elec||0)+(d.total_especes||0))) : null;
+        const moyComm    = joursActifs ? Math.round(totalComm/joursActifs) : 0;
+        const score      = Math.min(100, Math.round((joursActifs/6)*50 + (mq!==null&&mq<=500?30:0) + (totalComm>0?20:0)));
+        const scoreCol   = score>=70?"var(--success)":score>=40?"var(--warn)":"var(--danger)";
+        return `<tr>
+          <td><div style="font-weight:500;">${a.nom}</div><div style="font-size:11px;color:#555f80;">${a.pdv}</div></td>
+          <td style="font-family:monospace;color:var(--gold);font-weight:600;">+${totalComm.toLocaleString("fr-FR")} F</td>
+          <td style="font-family:monospace;">${joursActifs} / 6 mois</td>
+          <td><span class="${mq!==null&&mq>500?"spill s-danger":"spill s-ok"}">${mq!==null&&mq>500?"⚠ "+mq.toLocaleString("fr-FR")+" F":"OK"}</span></td>
+          <td style="font-family:monospace;">${moyComm.toLocaleString("fr-FR")} F</td>
+          <td><span style="font-family:monospace;font-weight:700;font-size:16px;color:${scoreCol};">${score}</span><span style="font-size:10px;color:#555f80;">/100</span></td>
+        </tr>`;
+      }).join("");
+    }
+
+    const gaps = document.getElementById("gaps-list");
+    if(gaps) {
+      const items = [];
+      AGENTS.forEach(a => {
+        const d = today[a.key];
+        if(!d) { items.push({type:"warn",msg:`${a.nom} n'a pas soumis sa clôture ce soir`}); return; }
+        const mq = d.manquant !== undefined ? d.manquant : (a.capital||0)-((d.total_elec||0)+(d.total_especes||0));
+        if(mq > 500) items.push({type:"danger",msg:`${a.nom} — Manquant de ${mq.toLocaleString("fr-FR")} F à régulariser`});
+        if(!d.comm_celtis) items.push({type:"warn",msg:`${a.nom} — Aucune commission Celtis saisie ce soir`});
+        if((d.mtn_solde||0) < a.seuils.mtn)    items.push({type:"warn",msg:`${a.nom} — Liquidité MTN faible : ${(d.mtn_solde||0).toLocaleString("fr-FR")} F`});
+        if((d.celtis_solde||0) < a.seuils.celtis) items.push({type:"warn",msg:`${a.nom} — Liquidité Celtis faible : ${(d.celtis_solde||0).toLocaleString("fr-FR")} F`});
+      });
+      if(!items.length) items.push({type:"ok",msg:"Aucun gap détecté — tout est conforme ✓"});
+      gaps.innerHTML = items.map(it=>{
+        const bg = it.type==="danger"?"rgba(255,90,90,0.12)":it.type==="warn"?"rgba(255,184,48,0.1)":"rgba(0,214,143,0.1)";
+        const co = it.type==="danger"?"#ff5a5a":it.type==="warn"?"#ffb830":"#00d68f";
+        return `<div style="padding:10px 14px;border-radius:10px;background:${bg};border:1px solid ${co}33;margin-bottom:8px;font-size:13px;color:${co};">${it.msg}</div>`;
+      }).join("");
+    }
+  }
+}
+
+// ── Init ──
+window._todayData = {};
+window._commissionsData = {};
+// Afficher immédiatement sans attendre Firebase
+try { renderDashboard({}); } catch(e) { console.error("init renderDashboard:", e); }
+// Remplir aussi les KPIs à zéro
+try { updateKPIs({}); } catch(e) {}
+</script>

@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>MoMo — Clôture du soir</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#08090f;
+  --bg2:#0f1119;
+  --bg3:#161922;
+  --bg4:#1e2230;
+  --border:rgba(255,255,255,0.08);
+  --border2:rgba(255,255,255,0.15);
+  --text:#f0f2ff;
+  --text2:#9ba3c4;
+  --text3:#555f80;
+  --gold:#ffb830;
+  --gold2:#ffd166;
+  --mtn:#ffb830;
+  --moov:#4d9fff;
+  --celtis:#00d68f;
+  --danger:#ff5a5a;
+  --danger-bg:rgba(255,90,90,0.12);
+  --success:#00d68f;
+  --success-bg:rgba(0,214,143,0.12);
+  --warn:#ffb830;
+  --warn-bg:rgba(255,184,48,0.12);
+  --r:14px; --r2:20px;
+  --font:'Outfit',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ── Fond animé ── */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(77,159,255,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 110%, rgba(0,214,143,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,184,48,0.04) 0%, transparent 70%);
+  pointer-events:none;
+}
+
+.screen{display:none;min-height:100vh;flex-direction:column;position:relative;z-index:1;}
+.screen.active{display:flex;}
+
+/* ── Login ── */
+.login-screen{align-items:center;justify-content:center;padding:20px;}
+.login-card{
+  background:rgba(15,17,25,0.85);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--border2);
+  border-radius:var(--r2);
+  padding:32px 24px;
+  width:100%;max-width:380px;
+  box-shadow:0 24px 60px rgba(0,0,0,0.5);
+}
+.logo-area{text-align:center;margin-bottom:28px;}
+.logo-icon{
+  width:64px;height:64px;
+  background:linear-gradient(135deg,#ffb830,#ff8c00);
+  border-radius:18px;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 12px;
+  box-shadow:0 8px 24px rgba(255,184,48,0.4);
+}
+.logo-icon svg{width:32px;height:32px;}
+.logo-title{font-size:22px;font-weight:700;letter-spacing:-0.3px;}
+.logo-sub{font-size:13px;color:var(--text2);margin-top:3px;}
+
+.form-group{margin-bottom:16px;}
+label{display:block;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;}
+select,input{
+  width:100%;
+  background:var(--bg3);
+  border:1px solid var(--border);
+  color:var(--text);
+  border-radius:var(--r);
+  padding:13px 14px;
+  font-family:var(--font);
+  font-size:15px;
+  outline:none;
+  transition:all .2s;
+  -webkit-appearance:none;
+}
+select:focus,input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,184,48,0.1);}
+select option{background:var(--bg3);}
+input::placeholder{color:var(--text3);}
+.btn-login{
+  width:100%;padding:15px;
+  background:linear-gradient(135deg,#ffb830,#ff8c00);
+  color:#000;border:none;border-radius:var(--r);
+  font-family:var(--font);font-size:15px;font-weight:700;
+  cursor:pointer;margin-top:8px;
+  box-shadow:0 6px 20px rgba(255,184,48,0.35);
+  transition:all .2s;
+}
+.btn-login:active{transform:scale(.98);}
+.login-error{color:var(--danger);font-size:13px;margin-top:10px;text-align:center;min-height:18px;}
+.login-links{display:flex;justify-content:center;margin-top:14px;}
+.link-btn{background:none;border:none;color:var(--text2);font-size:13px;cursor:pointer;text-decoration:underline;font-family:var(--font);}
+
+/* ── Change PIN screen ── */
+.changepin-screen{align-items:center;justify-content:center;padding:20px;}
+.changepin-card{
+  background:rgba(15,17,25,0.9);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--border2);
+  border-radius:var(--r2);
+  padding:32px 24px;
+  width:100%;max-width:380px;
+}
+.back-btn{background:none;border:1px solid var(--border);color:var(--text2);border-radius:10px;padding:8px 16px;font-family:var(--font);font-size:13px;cursor:pointer;margin-bottom:20px;display:flex;align-items:center;gap:6px;}
+
+/* ── Topbar ── */
+.topbar{
+  background:rgba(10,11,18,0.9);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:14px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+}
+.agent-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;}
+.agent-name{font-size:14px;font-weight:600;}
+.agent-date{font-size:11px;color:var(--text3);}
+.icon-btn{background:none;border:1px solid var(--border);color:var(--text2);border-radius:10px;padding:7px 12px;font-family:var(--font);font-size:12px;cursor:pointer;}
+
+/* ── Contenu ── */
+.content{padding:18px;flex:1;}
+.steps-row{display:flex;gap:6px;margin-bottom:20px;}
+.sdot{flex:1;height:3px;border-radius:2px;background:var(--bg4);transition:background .3s;}
+.sdot.done{background:var(--success);}
+.sdot.active{background:linear-gradient(90deg,var(--gold),var(--moov));}
+
+.step-panel{display:none;}
+.step-panel.active{display:block;}
+
+.pg-title{font-size:20px;font-weight:700;margin-bottom:3px;}
+.pg-sub{font-size:13px;color:var(--text2);margin-bottom:20px;}
+
+/* ── Cartes opérateurs ── */
+.op-card{
+  border-radius:var(--r2);
+  padding:18px;
+  margin-bottom:12px;
+  border:1px solid;
+  position:relative;
+  overflow:hidden;
+}
+.op-card::before{
+  content:'';position:absolute;top:-30px;right:-30px;
+  width:80px;height:80px;border-radius:50%;
+  opacity:.15;
+}
+.op-card.mtn{background:rgba(255,184,48,0.06);border-color:rgba(255,184,48,0.25);}
+.op-card.mtn::before{background:var(--mtn);}
+.op-card.moov{background:rgba(77,159,255,0.06);border-color:rgba(77,159,255,0.25);}
+.op-card.moov::before{background:var(--moov);}
+.op-card.celtis{background:rgba(0,214,143,0.06);border-color:rgba(0,214,143,0.25);}
+.op-card.celtis::before{background:var(--celtis);}
+.op-card.especes{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.12);}
+
+.op-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.op-dot{width:10px;height:10px;border-radius:50%;}
+.op-name{font-size:15px;font-weight:600;}
+.op-hier{font-size:12px;color:var(--text3);margin-left:auto;}
+
+.field-label{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;display:block;}
+.amount-box{
+  background:rgba(0,0,0,0.3);
+  border-radius:12px;
+  padding:12px 14px;
+  margin:8px 0;
+  display:flex;align-items:baseline;gap:6px;
+  border:1px solid var(--border);
+}
+.amount-curr{font-size:13px;color:var(--text3);}
+.amount-val{font-size:28px;font-weight:700;font-family:var(--mono);}
+
+/* Commission badge */
+.comm-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--success-bg);
+  border:1px solid rgba(0,214,143,0.3);
+  border-radius:10px;
+  padding:6px 12px;
+  font-size:12px;color:var(--success);
+  margin-top:6px;
+}
+
+/* ── Espèces & Écart ── */
+.ecart-box{
+  background:rgba(0,0,0,0.3);
+  border-radius:var(--r);
+  padding:14px 16px;
+  margin-top:14px;
+  border:1px solid var(--border);
+}
+.ecart-line{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);}
+.ecart-line:last-child{border-bottom:none;padding-top:10px;margin-top:4px;}
+.ecart-line.total{font-size:15px;font-weight:600;}
+.ecart-pos{color:var(--success);}
+.ecart-neg{color:var(--danger);}
+.ecart-zero{color:var(--text2);}
+
+/* ── Navigation ── */
+.nav-btns{display:flex;gap:10px;margin-top:20px;padding-bottom:30px;}
+.btn-prev{flex:1;padding:14px;background:var(--bg3);color:var(--text2);border:1px solid var(--border);border-radius:var(--r);font-family:var(--font);font-size:14px;cursor:pointer;}
+.btn-next{
+  flex:2;padding:14px;
+  background:linear-gradient(135deg,#ffb830,#ff8c00);
+  color:#000;border:none;border-radius:var(--r);
+  font-family:var(--font);font-size:15px;font-weight:700;
+  cursor:pointer;
+  box-shadow:0 4px 16px rgba(255,184,48,0.3);
+  transition:all .2s;
+}
+.btn-next:active{transform:scale(.98);}
+.btn-next:disabled{opacity:.4;cursor:not-allowed;}
+
+/* ── Récap ── */
+.recap-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.recap-cell{
+  background:var(--bg3);
+  border-radius:var(--r);
+  padding:12px 14px;
+  border:1px solid var(--border);
+}
+.rc-lbl{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;display:flex;align-items:center;gap:5px;}
+.rc-val{font-size:17px;font-weight:700;font-family:var(--mono);}
+
+/* ── Dashboard agent ── */
+.dashboard-screen{flex-direction:column;}
+.dash-header{
+  padding:24px 18px 20px;
+  background:linear-gradient(135deg,rgba(255,184,48,0.15),rgba(77,159,255,0.1));
+  border-bottom:1px solid var(--border);
+}
+.dash-greeting{font-size:22px;font-weight:700;margin-bottom:3px;}
+.dash-date{font-size:13px;color:var(--text2);}
+.dash-content{padding:18px;flex:1;}
+.dash-kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.dash-kpi{
+  background:var(--bg3);
+  border-radius:var(--r);
+  padding:14px;
+  border:1px solid var(--border);
+}
+.dk-lbl{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+.dk-val{font-size:20px;font-weight:700;font-family:var(--mono);}
+.dk-sub{font-size:11px;color:var(--text3);margin-top:3px;}
+.dash-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 12px;
+  border-radius:20px;font-size:11px;font-weight:600;margin-bottom:16px;
+}
+.badge-ok{background:var(--success-bg);color:var(--success);border:1px solid rgba(0,214,143,0.3);}
+.badge-mq{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(255,90,90,0.3);}
+.badge-ex{background:rgba(77,159,255,0.12);color:var(--moov);border:1px solid rgba(77,159,255,0.3);}
+.new-cloture-btn{
+  width:100%;padding:15px;
+  background:linear-gradient(135deg,#ffb830,#ff8c00);
+  color:#000;border:none;border-radius:var(--r);
+  font-family:var(--font);font-size:15px;font-weight:700;
+  cursor:pointer;margin-top:8px;
+  box-shadow:0 4px 16px rgba(255,184,48,0.3);
+}
+.change-pin-btn{
+  width:100%;padding:12px;
+  background:transparent;color:var(--text2);
+  border:1px solid var(--border);
+  border-radius:var(--r);font-family:var(--font);
+  font-size:13px;cursor:pointer;margin-top:8px;
+}
+
+/* ── Succès flash ── */
+.success-overlay{
+  position:fixed;inset:0;z-index:999;
+  background:rgba(0,0,0,0.85);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.success-overlay.show{opacity:1;pointer-events:all;}
+.success-box{text-align:center;padding:32px;}
+.success-check{
+  width:80px;height:80px;border-radius:50%;
+  background:linear-gradient(135deg,var(--success),#00b377);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 20px;
+  box-shadow:0 0 40px rgba(0,214,143,0.4);
+  animation:pop .4s ease;
+}
+@keyframes pop{0%{transform:scale(0.5);}70%{transform:scale(1.15);}100%{transform:scale(1);}}
+.success-title{font-size:24px;font-weight:700;margin-bottom:8px;}
+.success-sub{font-size:14px;color:var(--text2);line-height:1.6;}
+
+/* ── Toast ── */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--r);padding:12px 20px;font-size:13px;
+  transition:transform .3s;z-index:999;white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.ok{border-color:rgba(0,214,143,0.4);color:var(--success);}
+.toast.err{border-color:rgba(255,90,90,0.4);color:var(--danger);}
+
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--border2);border-top-color:var(--gold);border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN ═══ -->
+<div class="screen login-screen active" id="screen-login">
+  <div class="login-card">
+    <div class="logo-area">
+      <div class="logo-icon">
+        <svg viewBox="0 0 32 32" fill="none"><rect x="4" y="4" width="10" height="10" rx="3" fill="#000"/><rect x="18" y="4" width="10" height="10" rx="3" fill="#000"/><rect x="4" y="18" width="10" height="10" rx="3" fill="#000"/><rect x="18" y="18" width="10" height="10" rx="3" fill="#000" opacity=".4"/></svg>
+      </div>
+      <div class="logo-title">MoMo Manager</div>
+      <div class="logo-sub">Bénin — Clôture du soir</div>
+    </div>
+    <div class="form-group">
+      <label>Votre point de vente</label>
+      <select id="login-pdv">
+        <option value="">Choisir votre PdV...</option>
+        <option value="catherine">Catherine — Bantê (Agence MTN)</option>
+        <option value="gaston">ASSOUOKE GASTON — Bantê (Carrefour Lougba)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Code PIN</label>
+      <input type="password" id="login-pin" maxlength="4" inputmode="numeric" placeholder="• • • •"/>
+    </div>
+    <button class="btn-login" onclick="connecter()">Se connecter →</button>
+    <div class="login-error" id="login-error"></div>
+    <div class="login-links">
+      <button class="link-btn" onclick="showChangePin()">Changer mon PIN</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CHANGER PIN ═══ -->
+<div class="screen changepin-screen" id="screen-changepin">
+  <div class="changepin-card">
+    <button class="back-btn" onclick="showScreen('screen-login')">← Retour</button>
+    <div class="pg-title" style="margin-bottom:4px;">Changer mon PIN</div>
+    <div class="pg-sub">Votre nouveau PIN doit avoir 4 chiffres</div>
+    <div class="form-group">
+      <label>Point de vente</label>
+      <select id="cp-pdv">
+        <option value="">Choisir votre PdV...</option>
+        <option value="catherine">Catherine — Bantê (Agence MTN)</option>
+        <option value="gaston">ASSOUOKE GASTON — Bantê (Carrefour Lougba)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>PIN actuel</label>
+      <input type="password" id="cp-old" maxlength="4" inputmode="numeric" placeholder="• • • •"/>
+    </div>
+    <div class="form-group">
+      <label>Nouveau PIN</label>
+      <input type="password" id="cp-new" maxlength="4" inputmode="numeric" placeholder="• • • •"/>
+    </div>
+    <div class="form-group">
+      <label>Confirmer le nouveau PIN</label>
+      <input type="password" id="cp-confirm" maxlength="4" inputmode="numeric" placeholder="• • • •"/>
+    </div>
+    <button class="btn-login" onclick="changerPin()">Confirmer le changement</button>
+    <div class="login-error" id="cp-error"></div>
+  </div>
+</div>
+
+<!-- ═══ SAISIE ═══ -->
+<div class="screen saisie-screen" id="screen-saisie" style="flex-direction:column;">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="agent-av" id="top-av" style="background:rgba(255,184,48,0.2);color:var(--gold);">KA</div>
+      <div>
+        <div class="agent-name" id="top-nom">Agent</div>
+        <div class="agent-date" id="top-date">—</div>
+      </div>
+    </div>
+    <button class="icon-btn" onclick="showScreen('screen-login')">Quitter</button>
+  </div>
+
+  <div class="content">
+    <div class="steps-row">
+      <div class="sdot active" id="sdot-0"></div>
+      <div class="sdot" id="sdot-1"></div>
+    </div>
+
+    <!-- Étape 0 : Saisie -->
+    <div class="step-panel active" id="panel-0">
+      <div class="pg-title">Clôture du soir</div>
+      <div class="pg-sub" id="saisie-sub">Renseignez vos soldes</div>
+
+      <div class="op-card mtn">
+        <div class="op-hdr">
+          <div class="op-dot" style="background:var(--mtn);box-shadow:0 0 8px rgba(255,184,48,0.5);"></div>
+          <div class="op-name">MTN Mobile Money</div>
+          <div class="op-hier" id="hier-mtn">—</div>
+        </div>
+        <span class="field-label">Solde de clôture (FCFA)</span>
+        <input type="number" inputmode="numeric" id="solde-mtn" placeholder="0" oninput="onInput()"/>
+        <div class="amount-box">
+          <span class="amount-curr">F</span>
+          <span class="amount-val" id="disp-mtn" style="color:var(--mtn);">0</span>
+        </div>
+      </div>
+
+      <div class="op-card moov">
+        <div class="op-hdr">
+          <div class="op-dot" style="background:var(--moov);box-shadow:0 0 8px rgba(77,159,255,0.5);"></div>
+          <div class="op-name">Moov Money</div>
+          <div class="op-hier" id="hier-moov">—</div>
+        </div>
+        <span class="field-label">Solde de clôture (FCFA)</span>
+        <input type="number" inputmode="numeric" id="solde-moov" placeholder="0" oninput="onInput()"/>
+        <div class="amount-box">
+          <span class="amount-curr">F</span>
+          <span class="amount-val" id="disp-moov" style="color:var(--moov);">0</span>
+        </div>
+      </div>
+
+      <div class="op-card celtis">
+        <div class="op-hdr">
+          <div class="op-dot" style="background:var(--celtis);box-shadow:0 0 8px rgba(0,214,143,0.5);"></div>
+          <div class="op-name">Celtis Cash</div>
+          <div class="op-hier" id="hier-celtis">—</div>
+        </div>
+        <span class="field-label">Solde de clôture (FCFA)</span>
+        <input type="number" inputmode="numeric" id="solde-celtis" placeholder="0" oninput="onInput()"/>
+        <div class="amount-box">
+          <span class="amount-curr">F</span>
+          <span class="amount-val" id="disp-celtis" style="color:var(--celtis);">0</span>
+        </div>
+        <span class="field-label" style="margin-top:12px;display:block;">Commission Celtis reçue (FCFA)</span>
+        <input type="number" inputmode="numeric" id="comm-celtis" placeholder="0" oninput="onInput()"/>
+        <div id="comm-badge-area"></div>
+      </div>
+
+      <div class="op-card especes">
+        <div class="op-hdr">
+          <div class="op-dot" style="background:var(--gold);box-shadow:0 0 8px rgba(255,184,48,0.4);"></div>
+          <div class="op-name">Espèces en main</div>
+        </div>
+        <span class="field-label">Total espèces comptées — tous opérateurs (FCFA)</span>
+        <input type="number" inputmode="numeric" id="esp-total" placeholder="Tout l'argent physique" oninput="onInput()"/>
+
+        <div class="ecart-box" id="ecart-box">
+          <div class="ecart-line">
+            <span style="color:var(--text2);">Solde MTN + Moov + Celtis</span>
+            <span id="ec-elec" style="font-family:var(--mono);">0 F</span>
+          </div>
+          <div class="ecart-line">
+            <span style="color:var(--text2);">+ Espèces en main</span>
+            <span id="ec-esp" style="font-family:var(--mono);">0 F</span>
+          </div>
+          <div class="ecart-line">
+            <span style="color:var(--text2);">= Total en main</span>
+            <span id="ec-total" style="font-family:var(--mono);font-weight:600;">0 F</span>
+          </div>
+          <div class="ecart-line">
+            <span style="color:var(--text2);">Capital de départ</span>
+            <span id="ec-cap" style="font-family:var(--mono);">— F</span>
+          </div>
+          <div class="ecart-line total">
+            <span>Manquant / Excédent</span>
+            <span id="ec-ecart" style="font-family:var(--mono);">0 F</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:14px;">
+        <label>Observation (optionnel)</label>
+        <input type="text" id="obs" placeholder="Incident, manque de liquidité..."/>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn-next" onclick="goRecap()">Récapitulatif →</button>
+      </div>
+    </div>
+
+    <!-- Étape 1 : Récap -->
+    <div class="step-panel" id="panel-1">
+      <div class="pg-title">Récapitulatif</div>
+      <div class="pg-sub">Vérifiez avant d'envoyer</div>
+
+      <div class="recap-grid" id="recap-grid"></div>
+
+      <div class="op-card especes" style="margin-bottom:14px;">
+        <div id="recap-detail"></div>
+      </div>
+
+      <div class="form-group">
+        <label>Observation</label>
+        <input type="text" id="obs-recap" readonly style="color:var(--text2);"/>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn-prev" onclick="goSaisie()">← Modifier</button>
+        <button class="btn-next" id="btn-send" onclick="envoyerCloture()">Envoyer ✓</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DASHBOARD AGENT ═══ -->
+<div class="screen dashboard-screen" id="screen-dashboard">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="agent-av" id="dash-av" style="background:rgba(255,184,48,0.2);color:var(--gold);">KA</div>
+      <div>
+        <div class="agent-name" id="dash-nom">Agent</div>
+        <div class="agent-date" id="dash-date">—</div>
+      </div>
+    </div>
+    <button class="icon-btn" onclick="showScreen('screen-login')">Déconnexion</button>
+  </div>
+  <div class="dash-header">
+    <div class="dash-greeting" id="dash-greeting">Bonsoir !</div>
+    <div class="dash-date" id="dash-date2">—</div>
+  </div>
+  <div class="dash-content">
+    <div id="dash-badge-area"></div>
+    <div class="dash-kpi-grid" id="dash-kpis"></div>
+    <div class="op-card especes" id="dash-ecart-card" style="margin-bottom:16px;"></div>
+    <button class="new-cloture-btn" onclick="nouvelleCloture()">Nouvelle clôture</button>
+    <button class="change-pin-btn" onclick="showChangePin()">Changer mon PIN</button>
+  </div>
+</div>
+
+<!-- Succès overlay -->
+<div class="success-overlay" id="success-overlay">
+  <div class="success-box">
+    <div class="success-check">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M7 18l8 8L29 10" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="success-title">Clôture envoyée !</div>
+    <div class="success-sub" id="success-msg">Données transmises avec succès.<br>Redirection vers votre tableau de bord...</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, child, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCn5xQnZZf8qcW26AkoRiVifbuz6D9ddJk",
+  authDomain: "momo-manager.firebaseapp.com",
+  databaseURL: "https://momo-manager-default-rtdb.firebaseio.com",
+  projectId: "momo-manager",
+  storageBucket: "momo-manager.firebasestorage.app",
+  messagingSenderId: "29160745918",
+  appId: "1:29160745918:web:0e72c451e7d9aff91567ef"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+window._db = db; window._ref = ref; window._set = set;
+window._get = get; window._child = child; window._onValue = onValue;
+window._fb_ready = true;
+console.log("Firebase prêt ✓");
+</script>
+
+<script>
+// ── Config agents ──
+const AGENTS = {
+  catherine:{ nom:"Catherine",       pdv:"Bantê (Agence MTN)",          pin:"6666", initiales:"CA", capital:212000, couleur:"rgba(255,184,48,0.2)", txt:"#ffb830" },
+  gaston:   { nom:"ASSOUOKE GASTON", pdv:"Bantê (Carrefour Lougba)",    pin:"7777", initiales:"AG", capital:196000, couleur:"rgba(0,214,143,0.2)", txt:"#00d68f" },
+};
+
+let agentKey = null, agentData = null, soldesHier = {mtn:0,moov:0,celtis:0};
+let dernierPayload = null;
+
+// ── Utilitaires ──
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+function showToast(msg, type) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.className = "toast " + (type||"") + " show";
+  setTimeout(() => t.classList.remove("show"), 2800);
+}
+function fmt(n) { return (parseInt(n)||0).toLocaleString("fr-FR"); }
+function getPin(key) {
+  // Vérifier localStorage d'abord (PIN perso), sinon PIN par défaut
+  return localStorage.getItem("pin_" + key) || AGENTS[key].pin;
+}
+
+// ── Connexion ──
+async function connecter() {
+  const pdv = document.getElementById("login-pdv").value;
+  const pin = document.getElementById("login-pin").value;
+  const err = document.getElementById("login-error");
+  err.textContent = "";
+  if (!pdv) { err.textContent = "Choisissez votre point de vente."; return; }
+  if (pin.length < 4) { err.textContent = "Le PIN doit avoir 4 chiffres."; return; }
+
+  const cfg = AGENTS[pdv];
+  if (!cfg || getPin(pdv) !== pin) {
+    err.textContent = "Code PIN incorrect.";
+    document.getElementById("login-pin").value = "";
+    return;
+  }
+
+  agentKey = pdv; agentData = cfg;
+
+  // Charger soldes d'hier
+  try {
+    if (window._get && window._db) {
+      const hier = new Date(); hier.setDate(hier.getDate()-1);
+      const snap = await window._get(window._child(window._ref(window._db), "clotures/" + hier.toISOString().slice(0,10) + "/" + pdv));
+      if (snap.exists()) {
+        const d = snap.val();
+        soldesHier = {mtn:d.mtn_solde||0, moov:d.moov_solde||0, celtis:d.celtis_solde||0};
+      }
+    }
+  } catch(e) { console.warn(e); }
+
+  demarrer();
+}
+
+function demarrer() {
+  const cfg = agentData;
+  const now = new Date();
+  const dateStr = now.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+
+  document.getElementById("top-av").textContent = cfg.initiales;
+  document.getElementById("top-av").style.background = cfg.couleur;
+  document.getElementById("top-av").style.color = cfg.txt;
+  document.getElementById("top-nom").textContent = cfg.nom;
+  document.getElementById("top-date").textContent = dateStr;
+
+  document.getElementById("hier-mtn").textContent    = soldesHier.mtn    ? "Hier: " + fmt(soldesHier.mtn)    + " F" : "";
+  document.getElementById("hier-moov").textContent   = soldesHier.moov   ? "Hier: " + fmt(soldesHier.moov)   + " F" : "";
+  document.getElementById("hier-celtis").textContent = soldesHier.celtis ? "Hier: " + fmt(soldesHier.celtis) + " F" : "";
+  document.getElementById("saisie-sub").textContent  = cfg.pdv + " — " + dateStr;
+  document.getElementById("ec-cap").textContent      = fmt(cfg.capital) + " F";
+
+  // Réinitialiser les champs
+  ["solde-mtn","solde-moov","solde-celtis","comm-celtis","esp-total","obs"].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value = "";
+  });
+  ["mtn","moov","celtis"].forEach(op => {
+    document.getElementById("disp-"+op).textContent = "0";
+  });
+  document.getElementById("ec-elec").textContent = "0 F";
+  document.getElementById("ec-esp").textContent  = "0 F";
+  document.getElementById("ec-ecart").textContent = "0 F";
+  document.getElementById("ec-ecart").className  = "ecart-zero";
+  document.getElementById("comm-badge-area").innerHTML = "";
+
+  goStep(0);
+  showScreen("screen-saisie");
+}
+
+// ── Calculs en temps réel ──
+function onInput() {
+  const mtn    = parseInt(document.getElementById("solde-mtn").value)    || 0;
+  const moov   = parseInt(document.getElementById("solde-moov").value)   || 0;
+  const celtis = parseInt(document.getElementById("solde-celtis").value) || 0;
+  const comm   = parseInt(document.getElementById("comm-celtis").value)  || 0;
+  const esp    = parseInt(document.getElementById("esp-total").value)    || 0;
+  const capital = agentData ? agentData.capital : 0;
+
+  document.getElementById("disp-mtn").textContent    = fmt(mtn);
+  document.getElementById("disp-moov").textContent   = fmt(moov);
+  document.getElementById("disp-celtis").textContent = fmt(celtis);
+
+  const elec      = mtn + moov + celtis;
+  const totalMain = elec + esp;          // ce que l'agent a en tout
+  const manquant  = capital - totalMain; // positif = manquant, négatif = excédent
+
+  document.getElementById("ec-elec").textContent  = fmt(elec)      + " F";
+  document.getElementById("ec-esp").textContent   = fmt(esp)       + " F";
+  document.getElementById("ec-total").textContent = fmt(totalMain) + " F";
+  document.getElementById("ec-cap").textContent   = fmt(capital)   + " F";
+
+  const el = document.getElementById("ec-ecart");
+  if (manquant > 500) {
+    el.textContent = "− " + fmt(manquant) + " F  ⚠ MANQUANT";
+    el.className = "ecart-neg";
+  } else if (manquant < -500) {
+    el.textContent = "+ " + fmt(Math.abs(manquant)) + " F  EXCÉDENT";
+    el.className = "ecart-pos";
+  } else {
+    el.textContent = "✓ Caisse conforme";
+    el.className = "ecart-zero";
+  }
+
+  // Badge commission
+  const ba = document.getElementById("comm-badge-area");
+  ba.innerHTML = comm > 0
+    ? `<div class="comm-badge">✓ Commission Celtis : ${fmt(comm)} F</div>`
+    : "";
+}
+
+// ── Navigation ──
+function goStep(n) {
+  document.querySelectorAll(".step-panel").forEach((p,i) => p.classList.toggle("active", i===n));
+  document.getElementById("sdot-0").className = "sdot " + (n===0?"active":"done");
+  document.getElementById("sdot-1").className = "sdot " + (n===1?"active":"");
+  window.scrollTo(0,0);
+}
+function goRecap() {
+  remplirRecap();
+  goStep(1);
+}
+function goSaisie() { goStep(0); }
+
+function remplirRecap() {
+  const mtn      = parseInt(document.getElementById("solde-mtn").value)    || 0;
+  const moov     = parseInt(document.getElementById("solde-moov").value)   || 0;
+  const celtis   = parseInt(document.getElementById("solde-celtis").value) || 0;
+  const comm     = parseInt(document.getElementById("comm-celtis").value)  || 0;
+  const esp      = parseInt(document.getElementById("esp-total").value)    || 0;
+  const obs      = document.getElementById("obs").value;
+  const capital  = agentData.capital;
+  const elec     = mtn + moov + celtis;
+  const totalMain= elec + esp;
+  const manquant = capital - totalMain; // positif = manquant, négatif = excédent
+
+  const mCls  = manquant > 500 ? "ecart-neg" : manquant < -500 ? "ecart-pos" : "ecart-zero";
+  const mTxt  = manquant > 500
+    ? "−" + fmt(manquant) + " F  ⚠ MANQUANT"
+    : manquant < -500
+    ? "+" + fmt(Math.abs(manquant)) + " F  EXCÉDENT"
+    : "✓ Caisse conforme";
+  const mBorder = manquant > 500 ? "rgba(255,90,90,0.4)" : manquant < -500 ? "rgba(0,214,143,0.4)" : "rgba(255,255,255,0.1)";
+
+  document.getElementById("recap-grid").innerHTML = `
+    <div class="recap-cell"><div class="rc-lbl"><span style="width:8px;height:8px;border-radius:50%;background:var(--mtn);display:inline-block;"></span>MTN</div><div class="rc-val" style="color:var(--mtn);">${fmt(mtn)} F</div></div>
+    <div class="recap-cell"><div class="rc-lbl"><span style="width:8px;height:8px;border-radius:50%;background:var(--moov);display:inline-block;"></span>Moov</div><div class="rc-val" style="color:var(--moov);">${fmt(moov)} F</div></div>
+    <div class="recap-cell"><div class="rc-lbl"><span style="width:8px;height:8px;border-radius:50%;background:var(--celtis);display:inline-block;"></span>Celtis</div><div class="rc-val" style="color:var(--celtis);">${fmt(celtis)} F</div></div>
+    <div class="recap-cell"><div class="rc-lbl" style="color:var(--success);">Comm. Celtis</div><div class="rc-val" style="color:var(--success);">+${fmt(comm)} F</div></div>
+    <div class="recap-cell"><div class="rc-lbl">Espèces en main</div><div class="rc-val">${fmt(esp)} F</div></div>
+    <div class="recap-cell"><div class="rc-lbl">Total en main</div><div class="rc-val">${fmt(totalMain)} F</div></div>`;
+
+  document.getElementById("recap-detail").innerHTML = `
+    <div class="ecart-line"><span style="color:var(--text2);">MTN + Moov + Celtis</span><span style="font-family:var(--mono);">${fmt(elec)} F</span></div>
+    <div class="ecart-line"><span style="color:var(--text2);">+ Espèces en main</span><span style="font-family:var(--mono);">${fmt(esp)} F</span></div>
+    <div class="ecart-line"><span style="color:var(--text2);">= Total en main</span><span style="font-family:var(--mono);font-weight:600;">${fmt(totalMain)} F</span></div>
+    <div class="ecart-line"><span style="color:var(--text2);">Capital de départ</span><span style="font-family:var(--mono);">${fmt(capital)} F</span></div>
+    <div class="ecart-line total" style="border-color:${mBorder};"><span>Manquant / Excédent</span><span style="font-family:var(--mono);" class="${mCls}">${mTxt}</span></div>`;
+
+  document.getElementById("obs-recap").value = obs || "—";
+}
+
+// ── Envoi Firebase ──
+async function envoyerCloture() {
+  const btn = document.getElementById("btn-send");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Envoi...';
+
+  const mtn    = parseInt(document.getElementById("solde-mtn").value)    || 0;
+  const moov   = parseInt(document.getElementById("solde-moov").value)   || 0;
+  const celtis = parseInt(document.getElementById("solde-celtis").value) || 0;
+  const comm   = parseInt(document.getElementById("comm-celtis").value)  || 0;
+  const esp    = parseInt(document.getElementById("esp-total").value)    || 0;
+  const obs    = document.getElementById("obs").value.trim();
+  const capital = agentData.capital;
+  const elec   = mtn + moov + celtis;
+  const ecart  = (elec + esp) - capital;
+  const today  = new Date().toISOString().slice(0,10);
+
+  const manquant = capital - (elec + esp); // positif=manquant, négatif=excédent
+  dernierPayload = {
+    mtn_solde: mtn, moov_solde: moov, celtis_solde: celtis,
+    comm_celtis: comm, total_elec: elec, total_especes: esp,
+    total_main: elec + esp,
+    capital: capital,
+    manquant: manquant,       // positif = manquant, négatif = excédent
+    ecart: -manquant,         // pour compatibilité admin (positif = excédent)
+    observation: obs,
+    agent_nom: agentData.nom, pdv: agentData.pdv,
+    horodatage: new Date().toISOString(), valide: true
+  };
+
+  try {
+    if (window._fb_ready && window._set && window._db) {
+      await window._set(window._ref(window._db, "clotures/" + today + "/" + agentKey), dernierPayload);
+      // Sauvegarder aussi la commission dans commissions/YYYY-MM/agentKey/celtis
+      if (comm > 0) {
+        const month = today.slice(0,7);
+        await window._set(window._ref(window._db, "commissions/" + month + "/" + agentKey + "/celtis"), comm);
+      }
+      showSuccessAndRedirect();
+    } else {
+      setTimeout(async () => {
+        if (window._fb_ready && window._set && window._db) {
+          await window._set(window._ref(window._db, "clotures/" + today + "/" + agentKey), dernierPayload);
+          if (comm > 0) {
+            const month = today.slice(0,7);
+            await window._set(window._ref(window._db, "commissions/" + month + "/" + agentKey + "/celtis"), comm);
+          }
+          showSuccessAndRedirect();
+        } else {
+          showToast("Erreur de connexion Firebase", "err");
+          btn.disabled = false; btn.innerHTML = "Envoyer ✓";
+        }
+      }, 2000);
+    }
+  } catch(e) {
+    console.error(e);
+    showToast("Erreur: " + e.message, "err");
+    btn.disabled = false; btn.innerHTML = "Envoyer ✓";
+  }
+}
+
+function showSuccessAndRedirect() {
+  const overlay = document.getElementById("success-overlay");
+  overlay.classList.add("show");
+  setTimeout(() => {
+    overlay.classList.remove("show");
+    afficherDashboardAgent();
+  }, 2500);
+}
+
+// ── Dashboard agent post-soumission ──
+function afficherDashboardAgent() {
+  const p = dernierPayload;
+  if (!p || !agentData) return;
+
+  const cfg = agentData;
+  const now = new Date();
+  const dateStr = now.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  const ecart  = p.ecart;
+  const sign   = ecart >= 0 ? "+" : "";
+  const ecartCls = ecart < -500 ? "badge-mq" : ecart > 500 ? "badge-ex" : "badge-ok";
+  const ecartTxt = ecart < -500 ? `Manquant de ${fmt(Math.abs(ecart))} F`
+    : ecart > 500 ? `Excédent de +${fmt(ecart)} F` : "Caisse conforme ✓";
+
+  document.getElementById("dash-av").textContent   = cfg.initiales;
+  document.getElementById("dash-av").style.background = cfg.couleur;
+  document.getElementById("dash-av").style.color      = cfg.txt;
+  document.getElementById("dash-nom").textContent     = cfg.nom;
+  document.getElementById("dash-date").textContent    = dateStr;
+  document.getElementById("dash-greeting").textContent = "Bonsoir, " + cfg.nom.split(" ")[0] + " !";
+  document.getElementById("dash-date2").textContent   = "Clôture du " + dateStr;
+
+  document.getElementById("dash-badge-area").innerHTML =
+    `<span class="dash-badge ${ecartCls}">${ecartTxt}</span>`;
+
+  document.getElementById("dash-kpis").innerHTML = `
+    <div class="dash-kpi"><div class="dk-lbl" style="color:var(--mtn);">MTN MoMo</div><div class="dk-val" style="color:var(--mtn);">${fmt(p.mtn_solde)}</div><div class="dk-sub">FCFA</div></div>
+    <div class="dash-kpi"><div class="dk-lbl" style="color:var(--moov);">Moov Money</div><div class="dk-val" style="color:var(--moov);">${fmt(p.moov_solde)}</div><div class="dk-sub">FCFA</div></div>
+    <div class="dash-kpi"><div class="dk-lbl" style="color:var(--celtis);">Celtis Cash</div><div class="dk-val" style="color:var(--celtis);">${fmt(p.celtis_solde)}</div><div class="dk-sub">FCFA</div></div>
+    <div class="dash-kpi"><div class="dk-lbl" style="color:var(--success);">Commission</div><div class="dk-val" style="color:var(--success);">+${fmt(p.comm_celtis)}</div><div class="dk-sub">FCFA Celtis</div></div>
+    <div class="dash-kpi"><div class="dk-lbl">Espèces</div><div class="dk-val">${fmt(p.total_especes)}</div><div class="dk-sub">FCFA</div></div>
+    <div class="dash-kpi" style="border-color:${p.manquant>500?'rgba(255,90,90,0.4)':p.manquant<-500?'rgba(0,214,143,0.4)':'rgba(255,255,255,0.1)'};">
+      <div class="dk-lbl">${p.manquant>500?"⚠ Manquant":p.manquant<-500?"Excédent":"Caisse"}</div>
+      <div class="dk-val ${p.manquant>500?'ecart-neg':p.manquant<-500?'ecart-pos':'ecart-zero'}">${p.manquant>500?"-"+fmt(p.manquant):p.manquant<-500?"+"+fmt(Math.abs(p.manquant)):"✓ OK"}</div>
+      <div class="dk-sub">FCFA</div>
+    </div>`;
+
+  document.getElementById("dash-ecart-card").innerHTML = `
+    <div style="font-size:13px;font-weight:600;margin-bottom:12px;color:var(--text2);">Détail de la clôture</div>
+    <div class="ecart-line"><span style="color:var(--text2);">MTN + Moov + Celtis</span><span style="font-family:var(--mono);">${fmt(p.total_elec)} F</span></div>
+    <div class="ecart-line"><span style="color:var(--text2);">+ Espèces en main</span><span style="font-family:var(--mono);">${fmt(p.total_especes)} F</span></div>
+    <div class="ecart-line"><span style="color:var(--text2);">= Total en main</span><span style="font-family:var(--mono);font-weight:600;">${fmt(p.total_main||p.total_elec+p.total_especes)} F</span></div>
+    <div class="ecart-line"><span style="color:var(--text2);">Capital de départ</span><span style="font-family:var(--mono);">${fmt(p.capital)} F</span></div>
+    <div class="ecart-line total"><span>Manquant / Excédent</span><span style="font-family:var(--mono);" class="${p.manquant>500?'ecart-neg':p.manquant<-500?'ecart-pos':'ecart-zero'}">${p.manquant>500?"−"+fmt(p.manquant)+" F  ⚠ MANQUANT":p.manquant<-500?"+"+fmt(Math.abs(p.manquant))+" F  EXCÉDENT":"✓ Caisse conforme"}</span></div>
+    ${p.observation ? `<div style="margin-top:10px;font-size:12px;color:var(--text3);">Obs: ${p.observation}</div>` : ""}`;
+
+  document.getElementById("btn-send").disabled = false;
+  document.getElementById("btn-send").textContent = "Envoyer ✓";
+  showScreen("screen-dashboard");
+}
+
+function nouvelleCloture() { demarrer(); }
+
+// ── Changer PIN ──
+function showChangePin() {
+  document.getElementById("cp-error").textContent = "";
+  ["cp-pdv","cp-old","cp-new","cp-confirm"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  showScreen("screen-changepin");
+}
+
+function changerPin() {
+  const pdv     = document.getElementById("cp-pdv").value;
+  const oldPin  = document.getElementById("cp-old").value;
+  const newPin  = document.getElementById("cp-new").value;
+  const confirm = document.getElementById("cp-confirm").value;
+  const err     = document.getElementById("cp-error");
+  err.textContent = "";
+
+  if (!pdv) { err.textContent = "Choisissez votre point de vente."; return; }
+  if (getPin(pdv) !== oldPin) { err.textContent = "PIN actuel incorrect."; return; }
+  if (newPin.length < 4) { err.textContent = "Le nouveau PIN doit avoir 4 chiffres."; return; }
+  if (newPin !== confirm) { err.textContent = "Les deux PINs ne correspondent pas."; return; }
+
+  localStorage.setItem("pin_" + pdv, newPin);
+  showToast("PIN changé avec succès !", "ok");
+  setTimeout(() => showScreen("screen-login"), 1500);
+}
+</script>
+</body>
+</html>
